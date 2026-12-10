@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de silencios y exportación a MP3 offline." />
+  <title>SongSplitr — Cortador y Divisor de Canciones Offline</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='11' y='24' width='4' height='16' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='4' height='32' rx='2' fill='%23fff'/%3E%3Crect x='25' y='20' width='4' height='24' rx='2' fill='%23fff'/%3E%3Crect x='35' y='14' width='4' height='36' rx='2' fill='%237dd3fc'/%3E%3Crect x='42' y='21' width='4' height='22' rx='2' fill='%237dd3fc'/%3E%3Crect x='49' y='25' width='4' height='14' rx='2' fill='%237dd3fc'/%3E%3Crect x='31' y='10' width='2.5' height='44' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-app: #0f1115;
+      --bg-panel: #171a21;
+      --bg-card: #1e222b;
+      --bg-hover: #262b36;
+      --border: #2e3442;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-hover: #059669;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --wave-bg: #0b0d10;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header adaptable sin desbordes */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button, .btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #475569;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button.success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    button.success:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    button.amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    button.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      background: var(--bg-panel);
+      border-radius: var(--radius);
+      padding: 38px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.07);
+    }
+
+    .dropzone h2 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .dropzone p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    /* Quick recent projects on home */
+    .recent-home {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .recent-home.visible {
+      display: flex;
+    }
+
+    /* Workspace */
+    .workspace {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .workspace.active {
+      display: flex;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .project-meta input[type="text"] {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      flex: 1;
+      min-width: 180px;
+      max-width: 340px;
+    }
+
+    .badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Transport & Zoom Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .time-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--wave-bg);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      color: #38bdf8;
+    }
+
+    .slider-control {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-control input[type="range"] {
+      width: 90px;
+      accent-color: var(--accent);
+    }
+
+    /* Waveform Container */
+    .wave-wrapper {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      background: var(--wave-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    canvas#waveCanvas {
+      display: block;
+      height: 205px;
+    }
+
+    .wave-hint {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Silence Detector Controls */
+    .detector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .field input[type="range"], .field input[type="number"] {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+
+    /* Clips / Songs List */
+    .clips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: grid;
+      grid-template-columns: 32px minmax(160px, 1.5fr) repeat(2, minmax(105px, 0.7fr)) 80px auto;
+      gap: 8px;
+      align-items: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .clip-item.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .clip-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #fff;
+    }
+
+    .clip-item input[type="text"], .clip-item input[type="number"] {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      width: 100%;
+    }
+
+    .clip-duration {
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .clip-actions {
+      display: flex;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+
+    .clip-actions button {
+      padding: 6px 8px;
+      font-size: 0.79rem;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .saved-proj-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .help-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .help-section h4 {
+      font-size: 0.88rem;
+      color: #60a5fa;
+      margin-bottom: 6px;
+    }
+
+    .help-section ul {
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+
+    .help-section li {
+      margin-bottom: 4px;
+    }
+
+    .help-footer {
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sw-warning {
+      color: #fbbf24;
+      font-weight: 600;
+      display: none;
+    }
+
+    .sw-warning.visible {
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 11px 15px;
+      border-radius: 9px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      font-size: 0.85rem;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 36px);
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    @media (max-width: 860px) {
+      .clip-item {
+        grid-template-columns: 30px 1fr;
+      }
+      .clip-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .brand span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand" id="brandHelpTrigger" title="Ayuda e información de SongSplitr">
+    <div class="brand-icon">
+      <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+        <rect x="8" y="22" width="5" height="20" rx="2.5" fill="#fff"/>
+        <rect x="17" y="13" width="5" height="38" rx="2.5" fill="#fff"/>
+        <rect x="26" y="18" width="5" height="28" rx="2.5" fill="#fff"/>
+        <rect x="37" y="12" width="5" height="40" rx="2.5" fill="#7dd3fc"/>
+        <rect x="46" y="19" width="5" height="26" rx="2.5" fill="#7dd3fc"/>
+        <rect x="32.5" y="8" width="3" height="48" fill="#fbbf24"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>SongSplitr</h1>
+      <span>Cortador visual y automático de pistas MP3</span>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <span id="netStatusBadge" class="status-pill">● Local / Online</span>
+    <button id="btnInstallApp" class="amber" style="display:none;">📲 Instalar</button>
+    <button id="btnOpenAudio" class="primary">📂 Abrir Audio</button>
+    <button id="btnOpenProjects">🗂️ Proyectos</button>
+    <button id="btnHelp" title="Ayuda y versión">❓</button>
+    <input type="file" id="fileInputAudio" accept="audio/*" hidden />
+    <input type="file" id="fileInputJson" accept=".json,application/json" hidden />
+  </div>
+</header>
+
+<main>
+  <!-- Pantalla inicial -->
+  <div id="dropzone" class="dropzone">
+    <h2>Arrastra aquí tu archivo de audio o haz clic para seleccionarlo</h2>
+    <p>Compatible con WAV, MP3, OGG, M4A y FLAC. Procesamiento 100 % local y sin conexión.</p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button type="button" class="primary">Seleccionar archivo de audio</button>
+      <button type="button" id="btnHomeImportJson">📥 Importar copia (.json)</button>
+    </div>
+  </div>
+
+  <!-- Lista rápida de proyectos locales guardados en pantalla inicial -->
+  <div id="recentHomePanel" class="recent-home">
+    <div class="panel-header" style="margin-bottom: 4px;">
+      <div class="panel-title">🗂️ Proyectos Guardados en este Dispositivo</div>
+    </div>
+    <div id="recentHomeList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+
+  <!-- Área de trabajo principal -->
+  <div id="workspace" class="workspace">
+
+    <!-- Barra de Proyecto -->
+    <div class="panel">
+      <div class="panel-header" style="margin-bottom: 0;">
+        <div class="project-meta">
+          <span class="panel-title">Proyecto:</span>
+          <input type="text" id="projectName" placeholder="Nombre del proyecto (ej. Ensayo 10 Dic)" />
+          <span class="badge" id="audioInfoBadge">Sin audio</span>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnSaveProject" class="success">💾 Guardar Proyecto</button>
+          <button id="btnExportJson">📤 Exportar copia (.json)</button>
+          <button id="btnImportJson">📥 Importar copia (.json)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visor de Forma de Onda -->
+    <div class="panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="btnPlayPause" class="primary">▶️ Reproducir</button>
+          <button id="btnStop">⏹️ Detener</button>
+          <button id="btnPlaySelected" disabled>🎧 Escuchar Corte</button>
+          <div class="time-display" id="timeDisplay">00:00.00 / 00:00.00</div>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnSplitAtCursor" title="Dividir el corte activo en la posición del cursor">✂️ Dividir en Cursor</button>
+          <div class="slider-control">
+            <span>Zoom:</span>
+            <input type="range" id="zoomSlider" min="1" max="30" step="0.5" value="1" />
+            <span id="zoomLabel">1x</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wave-wrapper" id="waveWrapper">
+        <canvas id="waveCanvas"></canvas>
+      </div>
+
+      <div class="wave-hint">
+        <span>💡 <strong>Arrastra</strong> en una zona vacía para crear un corte. <strong>Arrastra los bordes</strong> de cualquier bloque para ajustar inicio/fin.</span>
+        <span>Doble clic en un bloque para escucharlo</span>
+      </div>
+    </div>
+
+    <!-- Detección Automática de Silencios -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">⚡ Detección Automática de Silencios (Primera Ronda)</div>
+        <div class="toolbar-group">
+          <button id="btnDetectSilences" class="primary">✨ Detectar Canciones</button>
+          <button id="btnClearClips" class="danger">🗑️ Limpiar Cortes</button>
+        </div>
+      </div>
+      <div class="detector-grid">
+        <div class="field">
+          <label>
+            <span>Umbral de silencio (dB)</span>
+            <strong id="valThreshold">-38 dB</strong>
+          </label>
+          <input type="range" id="silenceThreshold" min="-65" max="-15" step="1" value="-38" />
+        </div>
+        <div class="field">
+          <label>
+            <span>Duración mínima del silencio (seg)</span>
+            <strong id="valMinSilence">1.5 s</strong>
+          </label>
+          <input type="range" id="minSilenceDuration" min="0.3" max="8" step="0.1" value="1.5" />
+        </div>
+        <div class="field">
+          <label>
+            <span>Duración mínima de canción (seg)</span>
+            <strong id="valMinTrack">5.0 s</strong>
+          </label>
+          <input type="range" id="minTrackDuration" min="1" max="60" step="1" value="5" />
+        </div>
+        <div class="field">
+          <label>
+            <span>Margen / Padding (seg)</span>
+            <strong id="valPadding">0.25 s</strong>
+          </label>
+          <input type="range" id="trackPadding" min="0" max="2" step="0.05" value="0.25" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de Canciones / Cortes del Proyecto -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🎵 Canciones Definidas en el Proyecto (<span id="clipCount">0</span>)</div>
+        <div class="toolbar-group">
+          <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 7px 10px; border-radius: 7px; font-size: 0.83rem;">
+            <option value="128">MP3 128 kbps</option>
+            <option value="192" selected>MP3 192 kbps (Recomendado)</option>
+            <option value="320">MP3 320 kbps (Alta calidad)</option>
+          </select>
+          <button id="btnAddManualClip">➕ Añadir Corte</button>
+          <button id="btnExportAllMp3" class="success" disabled>📦 Exportar Todos (MP3)</button>
+        </div>
+      </div>
+
+      <div id="clipsList" class="clips-list">
+        <p style="color: var(--text-muted); font-size: 0.86rem; padding: 10px 0;">
+          Aún no hay cortes. Arrastra sobre la forma de onda o usa la detección automática de silencios.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Modal de Proyectos Guardados -->
+<div id="projectsModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🗂️ Proyectos Guardados Localmente</h3>
+      <button id="btnCloseProjectsModal">✖️</button>
+    </div>
+    <div class="modal-body" id="savedProjectsList"></div>
+  </div>
+</div>
+
+<!-- Modal de Ayuda e Instrucciones -->
+<div id="helpModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>❓ Ayuda e Instrucciones — SongSplitr</h3>
+      <button id="btnCloseHelpModal">✖️</button>
+    </div>
+    <div class="modal-body">
+      <p>
+        <strong>SongSplitr</strong> permite cargar grabaciones largas (ensayos, conciertos, sesiones o podcasts), dividirlas en canciones individuales de forma automática o visual y exportar cada pista directamente en formato <strong>MP3</strong> sin necesidad de conexión a internet.
+      </p>
+
+      <div class="help-section">
+        <h4>1. Modos de corte de audio</h4>
+        <ul>
+          <li><strong>Detección automática de silencios:</strong> Ajusta el umbral (dB) y la duración mínima del silencio para generar una primera división automática de todas las canciones.</li>
+          <li><strong>Selección visual en la onda:</strong> Haz clic y arrastra sobre cualquier zona libre de la forma de onda para marcar un corte. Arrastra los bordes izquierdo o derecho de cualquier bloque para afinarlo, o usa <em>Dividir en Cursor</em>.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>2. Proyectos y copias de seguridad</h4>
+        <ul>
+          <li>Cada proyecto guarda la lista de canciones, tiempos de inicio/fin y el audio original en la base de datos local del navegador (IndexedDB).</li>
+          <li>Puedes exportar o importar la definición de cortes en formato <strong>.json</strong> para compartirla o respaldarla.</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>3. Instalación como App (PWA)</h4>
+        <ul>
+          <li>Si ves el botón <strong>📲 Instalar</strong> en la barra superior, púlsalo para instalar SongSplitr en tu dispositivo.</li>
+          <li>Si no aparece el botón, abre el menú <strong>⋮</strong> de Chrome y selecciona <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="help-footer">
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.0.0</strong> · Última versión: <strong id="helpAppDate">10/12/2026</strong></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
+          <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.76rem;">🔄 Buscar actualización</button>
+        </div>
+        <div id="swVersionWarning" class="sw-warning">⚠️ La caché del Service Worker no coincide con la versión actual. Pulsa "Buscar actualización" y recarga.</div>
+        <div style="margin-top:4px; color: var(--text-main); font-weight: 600;">Made with AI by Javinet3D</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast de estado -->
+<div id="toast" class="toast"></div>
+
+<script>
+/**
+ * ============================================================================
+ * CONSTANTES DE VERSIÓN (Deben coincidir con sw.js)
+ * ============================================================================
+ */
+const APP_VERSION = '1.0.0';
+const APP_DATE = '10/12/2026';
+const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
+
+/**
+ * ============================================================================
+ * 1. CODIFICADOR MP3 PURO EN JAVASCRIPT (MPEG-1 Audio)
+ * ============================================================================
+ */
+const PureMp3Encoder = (() => {
+  const BITRATES = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  const SAMPLERATES = [44100, 48000, 32000];
+
+  function resampleLinear(input, inRate, outRate) {
+    if (inRate === outRate) return input;
+    const ratio = inRate / outRate;
+    const newLength = Math.round(input.length / ratio);
+    const result = new Float32Array(newLength);
+    for (let i = 0; i < newLength; i++) {
+      const pos = i * ratio;
+      const idx = Math.floor(pos);
+      const frac = pos - idx;
+      const v0 = input[idx] || 0;
+      const v1 = input[idx + 1] !== undefined ? input[idx + 1] : v0;
+      result[i] = v0 + frac * (v1 - v0);
+    }
+    return result;
+  }
+
+  class Mp3StreamEncoder {
+    constructor(channels, sampleRate, kbps) {
+      this.channels = channels === 1 ? 1 : 2;
+      if (sampleRate >= 46000) this.sampleRate = 48000;
+      else if (sampleRate >= 38000) this.sampleRate = 44100;
+      else this.sampleRate = 32000;
+
+      this.origSampleRate = sampleRate;
+      this.kbps = BITRATES.includes(kbps) ? kbps : 192;
+      this.srIndex = SAMPLERATES.indexOf(this.sampleRate);
+      this.brIndex = BITRATES.indexOf(this.kbps);
+
+      this.enwindow = new Float64Array(512);
+      for (let i = 0; i < 512; i++) {
+        this.enwindow[i] = Math.sin((Math.PI / 512) * (i + 0.5));
+      }
+      this.cosTable = new Float64Array(32 * 64);
+      for (let i = 0; i < 32; i++) {
+        for (let k = 0; k < 64; k++) {
+          this.cosTable[i * 64 + k] = Math.cos(((2 * i + 1) * (k - 16) * Math.PI) / 64);
+        }
+      }
+      this.buf = [new Float64Array(512), new Float64Array(512)];
+      this.bufOffset = [0, 0];
+    }
+
+    encode(leftFloat, rightFloat) {
+      const left = resampleLinear(leftFloat, this.origSampleRate, this.sampleRate);
+      const right = this.channels === 2
+        ? resampleLinear(rightFloat || leftFloat, this.origSampleRate, this.sampleRate)
+        : null;
+
+      const samplesPerFrame = 1152;
+      const totalSamples = left.length;
+      const chunks = [];
+      const frameBytes = Math.floor((144 * this.kbps * 1000) / this.sampleRate);
+
+      for (let pos = 0; pos < totalSamples; pos += samplesPerFrame) {
+        const frame = this._encodeFrame(left, right, pos, frameBytes);
+        chunks.push(frame);
+      }
+
+      return new Blob(chunks, { type: "audio/mpeg" });
+    }
+
+    _encodeFrame(left, right, offset, frameBytes) {
+      const frame = new Uint8Array(frameBytes);
+      const modeBits = this.channels === 2 ? 0x00 : 0xC0;
+
+      frame[0] = 0xFF;
+      frame[1] = 0xFD;
+      frame[2] = (this.brIndex << 4) | (this.srIndex << 2);
+      frame[3] = modeBits | 0x04;
+
+      const sbSamples = [
+        Array.from({ length: 32 }, () => new Float64Array(36)),
+        this.channels === 2 ? Array.from({ length: 32 }, () => new Float64Array(36)) : null
+      ];
+
+      for (let ch = 0; ch < this.channels; ch++) {
+        const src = ch === 0 ? left : right;
+        for (let s = 0; s < 36; s++) {
+          const samplePos = offset + s * 32;
+          this._analyzeSubbands(src, samplePos, ch, sbSamples[ch], s);
+        }
+      }
+
+      const bitWriter = new BitWriter(frame, 4);
+      const sblimit = 27;
+      const bitsPerSample = this.kbps >= 192 ? 4 : 3;
+      const allocCode = bitsPerSample === 4 ? 3 : 2;
+      const levels = bitsPerSample === 4 ? 9 : 5;
+
+      for (let sb = 0; sb < sblimit; sb++) {
+        for (let ch = 0; ch < this.channels; ch++) {
+          bitWriter.writeBits(allocCode, 4);
+        }
+      }
+
+      for (let sb = 0; sb < sblimit; sb++) {
+        for (let ch = 0; ch < this.channels; ch++) {
+          bitWriter.writeBits(0, 2);
+        }
+      }
+
+      const scaleValues = [
+        Array.from({ length: sblimit }, () => new Float64Array(3)),
+        this.channels === 2 ? Array.from({ length: sblimit }, () => new Float64Array(3)) : null
+      ];
+
+      for (let sb = 0; sb < sblimit; sb++) {
+        for (let ch = 0; ch < this.channels; ch++) {
+          for (let part = 0; part < 3; part++) {
+            let maxVal = 1e-12;
+            for (let i = 0; i < 12; i++) {
+              const v = Math.abs(sbSamples[ch][sb][part * 12 + i]);
+              if (v > maxVal) maxVal = v;
+            }
+            let sfIdx = Math.floor(-3 * Math.log2(maxVal / 2.0));
+            sfIdx = Math.max(0, Math.min(62, sfIdx));
+            scaleValues[ch][sb][part] = 2.0 * Math.pow(2, -sfIdx / 3.0);
+            bitWriter.writeBits(sfIdx, 6);
+          }
+        }
+      }
+
+      for (let part = 0; part < 3; part++) {
+        for (let triple = 0; triple < 4; triple++) {
+          for (let sb = 0; sb < sblimit; sb++) {
+            for (let ch = 0; ch < this.channels; ch++) {
+              const sf = scaleValues[ch][sb][part];
+              for (let j = 0; j < 3; j++) {
+                const sampleIdx = part * 12 + triple * 3 + j;
+                let norm = sbSamples[ch][sb][sampleIdx] / sf;
+                norm = Math.max(-0.999, Math.min(0.999, norm));
+                let q = Math.floor(((norm + 1.0) * 0.5) * levels);
+                if (q >= levels) q = levels - 1;
+                if (q < 0) q = 0;
+                if (bitWriter.hasSpace(bitsPerSample)) {
+                  bitWriter.writeBits(q, bitsPerSample);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return frame;
+    }
+
+    _analyzeSubbands(src, samplePos, ch, sbOut, timeIdx) {
+      const b = this.buf[ch];
+      let off = this.bufOffset[ch];
+      off = (off - 32 + 512) & 511;
+      this.bufOffset[ch] = off;
+
+      for (let i = 0; i < 32; i++) {
+        const idx = samplePos + i;
+        b[(off + i) & 511] = idx < src.length ? src[idx] : 0;
+      }
+
+      const y = new Float64Array(64);
+      for (let i = 0; i < 64; i++) {
+        let sum = 0;
+        for (let j = 0; j < 8; j++) {
+          const k = i + j * 64;
+          sum += b[(off + k) & 511] * this.enwindow[k];
+        }
+        y[i] = sum;
+      }
+
+      for (let sb = 0; sb < 32; sb++) {
+        let sum = 0;
+        const row = sb * 64;
+        for (let k = 0; k < 64; k++) {
+          sum += this.cosTable[row + k] * y[k];
+        }
+        sbOut[sb][timeIdx] = sum;
+      }
+    }
+  }
+
+  class BitWriter {
+    constructor(buffer, startByte) {
+      this.buffer = buffer;
+      this.bytePos = startByte;
+      this.bitPos = 0;
+    }
+    hasSpace(bits) {
+      return (this.bytePos * 8 + this.bitPos + bits) <= (this.buffer.length * 8);
+    }
+    writeBits(val, numBits) {
+      for (let i = numBits - 1; i >= 0; i--) {
+        if (this.bytePos >= this.buffer.length) return;
+        const bit = (val >> i) & 1;
+        this.buffer[this.bytePos] |= (bit << (7 - this.bitPos));
+        this.bitPos++;
+        if (this.bitPos === 8) {
+          this.bitPos = 0;
+          this.bytePos++;
+        }
+      }
+    }
+  }
+
+  return {
+    encodeAudioBuffer(audioBuffer, startSec, endSec, kbps = 192) {
+      const sr = audioBuffer.sampleRate;
+      const startSample = Math.max(0, Math.floor(startSec * sr));
+      const endSample = Math.min(audioBuffer.length, Math.floor(endSec * sr));
+      const channels = audioBuffer.numberOfChannels;
+      const left = audioBuffer.getChannelData(0).subarray(startSample, endSample);
+      const right = channels > 1 ? audioBuffer.getChannelData(1).subarray(startSample, endSample) : null;
+      const encoder = new Mp3StreamEncoder(channels, sr, kbps);
+      return encoder.encode(left, right);
+    }
+  };
+})();
+
+/**
+ * ============================================================================
+ * 2. ALMACENAMIENTO LOCAL OFFLINE (IndexedDB + localStorage)
+ * ============================================================================
+ */
+const ProjectDB = (() => {
+  const DB_NAME = "SongSplitrDB";
+  const DB_VERSION = 1;
+  const STORE_NAME = "projects";
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  return {
+    async saveProject(projectObj) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(projectObj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    },
+    async getAllProjects() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async deleteProject(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+  };
+})();
+
+/**
+ * ============================================================================
+ * 3. ESTADO GLOBAL Y REFERENCIAS DOM
+ * ============================================================================
+ */
+const state = {
+  projectId: null,
+  projectName: "",
+  audioFileName: "",
+  audioBlob: null,
+  audioBuffer: null,
+  peaks: null,
+  clips: [],
+  selectedClipId: null,
+  zoom: 1,
+  isPlaying: false,
+  playStartTime: 0,
+  playOffset: 0,
+  playLimitEnd: null,
+  sourceNode: null,
+  audioCtx: null,
+  animFrameId: null,
+  deferredInstallPrompt: null
+};
+
+const CLIP_COLORS = [
+  "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6",
+  "#ec4899", "#06b6d4", "#f97316", "#84cc16"
+];
+
+const dom = {
+  brandHelpTrigger: document.getElementById("brandHelpTrigger"),
+  netStatusBadge: document.getElementById("netStatusBadge"),
+  btnInstallApp: document.getElementById("btnInstallApp"),
+  btnHelp: document.getElementById("btnHelp"),
+  dropzone: document.getElementById("dropzone"),
+  recentHomePanel: document.getElementById("recentHomePanel"),
+  recentHomeList: document.getElementById("recentHomeList"),
+  workspace: document.getElementById("workspace"),
+  fileInputAudio: document.getElementById("fileInputAudio"),
+  fileInputJson: document.getElementById("fileInputJson"),
+  btnOpenAudio: document.getElementById("btnOpenAudio"),
+  btnOpenProjects: document.getElementById("btnOpenProjects"),
+  btnImportJson: document.getElementById("btnImportJson"),
+  btnHomeImportJson: document.getElementById("btnHomeImportJson"),
+  btnSaveProject: document.getElementById("btnSaveProject"),
+  btnExportJson: document.getElementById("btnExportJson"),
+  projectName: document.getElementById("projectName"),
+  audioInfoBadge: document.getElementById("audioInfoBadge"),
+  btnPlayPause: document.getElementById("btnPlayPause"),
+  btnStop: document.getElementById("btnStop"),
+  btnPlaySelected: document.getElementById("btnPlaySelected"),
+  btnSplitAtCursor: document.getElementById("btnSplitAtCursor"),
+  timeDisplay: document.getElementById("timeDisplay"),
+  zoomSlider: document.getElementById("zoomSlider"),
+  zoomLabel: document.getElementById("zoomLabel"),
+  waveWrapper: document.getElementById("waveWrapper"),
+  waveCanvas: document.getElementById("waveCanvas"),
+  silenceThreshold: document.getElementById("silenceThreshold"),
+  minSilenceDuration: document.getElementById("minSilenceDuration"),
+  minTrackDuration: document.getElementById("minTrackDuration"),
+  trackPadding: document.getElementById("trackPadding"),
+  valThreshold: document.getElementById("valThreshold"),
+  valMinSilence: document.getElementById("valMinSilence"),
+  valMinTrack: document.getElementById("valMinTrack"),
+  valPadding: document.getElementById("valPadding"),
+  btnDetectSilences: document.getElementById("btnDetectSilences"),
+  btnClearClips: document.getElementById("btnClearClips"),
+  clipsList: document.getElementById("clipsList"),
+  clipCount: document.getElementById("clipCount"),
+  btnAddManualClip: document.getElementById("btnAddManualClip"),
+  btnExportAllMp3: document.getElementById("btnExportAllMp3"),
+  mp3Bitrate: document.getElementById("mp3Bitrate"),
+  projectsModal: document.getElementById("projectsModal"),
+  btnCloseProjectsModal: document.getElementById("btnCloseProjectsModal"),
+  savedProjectsList: document.getElementById("savedProjectsList"),
+  helpModal: document.getElementById("helpModal"),
+  btnCloseHelpModal: document.getElementById("btnCloseHelpModal"),
+  helpAppVersion: document.getElementById("helpAppVersion"),
+  helpAppDate: document.getElementById("helpAppDate"),
+  helpSwStatus: document.getElementById("helpSwStatus"),
+  btnCheckUpdate: document.getElementById("btnCheckUpdate"),
+  swVersionWarning: document.getElementById("swVersionWarning"),
+  toast: document.getElementById("toast")
+};
+
+function showToast(msg, duration = 3200) {
+  dom.toast.textContent = msg;
+  dom.toast.classList.add("show");
+  clearTimeout(dom.toast._timer);
+  dom.toast._timer = setTimeout(() => dom.toast.classList.remove("show"), duration);
+}
+
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) sec = 0;
+  const mins = Math.floor(sec / 60);
+  const rem = sec % 60;
+  const whole = Math.floor(rem);
+  const ms = Math.floor((rem - whole) * 100);
+  return `${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(ms).padStart(2, "0")}`;
+}
+
+function sanitizeFilename(name) {
+  return (name || "corte").replace(/[<>:"/\|?* -]/g, "_").trim() || "corte";
+}
+
+function getCurrentCursorTime() {
+  if (!state.audioBuffer) return 0;
+  if (!state.isPlaying) return state.playOffset;
+  const elapsed = state.audioCtx.currentTime - state.playStartTime;
+  return Math.min(state.audioBuffer.duration, state.playOffset + elapsed);
+}
+
+function saveSettingsToLocalStorage() {
+  try {
+    const settings = {
+      threshold: dom.silenceThreshold.value,
+      minSilence: dom.minSilenceDuration.value,
+      minTrack: dom.minTrackDuration.value,
+      padding: dom.trackPadding.value,
+      bitrate: dom.mp3Bitrate.value
+    };
+    localStorage.setItem("songsplitr_settings", JSON.stringify(settings));
+  } catch (_) {}
+}
+
+function loadSettingsFromLocalStorage() {
+  try {
+    const raw = localStorage.getItem("songsplitr_settings");
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (s.threshold) {
+      dom.silenceThreshold.value = s.threshold;
+      dom.valThreshold.textContent = `${s.threshold} dB`;
+    }
+    if (s.minSilence) {
+      dom.minSilenceDuration.value = s.minSilence;
+      dom.valMinSilence.textContent = `${s.minSilence} s`;
+    }
+    if (s.minTrack) {
+      dom.minTrackDuration.value = s.minTrack;
+      dom.valMinTrack.textContent = `${s.minTrack} s`;
+    }
+    if (s.padding) {
+      dom.trackPadding.value = s.padding;
+      dom.valPadding.textContent = `${s.padding} s`;
+    }
+    if (s.bitrate) {
+      dom.mp3Bitrate.value = s.bitrate;
+    }
+  } catch (_) {}
+}
+
+function updateNetworkBadge() {
+  if (navigator.onLine) {
+    dom.netStatusBadge.textContent = "● Online";
+    dom.netStatusBadge.classList.remove("offline");
+  } else {
+    dom.netStatusBadge.textContent = "● Offline (Local)";
+    dom.netStatusBadge.classList.add("offline");
+  }
+}
+
+/**
+ * ============================================================================
+ * 4. CARGA Y DECODIFICACIÓN DE AUDIO
+ * ============================================================================
+ */
+async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
+  try {
+    stopPlayback();
+    showToast("⏳ Decodificando audio...");
+
+    if (!state.audioCtx) {
+      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    const arrayBuffer = await fileOrBlob.arrayBuffer();
+    const audioBuffer = await state.audioCtx.decodeAudioData(arrayBuffer);
+
+    state.audioBlob = fileOrBlob;
+    state.audioBuffer = audioBuffer;
+    state.audioFileName = fileName;
+    state.playOffset = 0;
+    state.zoom = 1;
+    dom.zoomSlider.value = "1";
+    dom.zoomLabel.textContent = "1x";
+
+    computeWaveformPeaks(audioBuffer);
+
+    if (existingProject) {
+      state.projectId = existingProject.id;
+      state.projectName = existingProject.name;
+      state.clips = existingProject.clips || [];
+      state.selectedClipId = state.clips[0]?.id || null;
+    } else {
+      state.projectId = "proj_" + Date.now();
+      state.projectName = fileName.replace(/\.[^/.]+$/, "");
+      state.clips = [];
+      state.selectedClipId = null;
+    }
+
+    dom.projectName.value = state.projectName;
+    dom.audioInfoBadge.textContent = `${fileName} • ${formatTime(audioBuffer.duration)} • ${audioBuffer.sampleRate} Hz`;
+    dom.dropzone.style.display = "none";
+    dom.recentHomePanel.classList.remove("visible");
+    dom.workspace.classList.add("active");
+
+    renderClipsList();
+    drawWaveform();
+    updateTimeDisplay();
+    showToast("✅ Audio cargado listo para editar");
+  } catch (err) {
+    console.error(err);
+    showToast("❌ Error al decodificar el archivo de audio");
+  }
+}
+
+function computeWaveformPeaks(audioBuffer) {
+  const numBuckets = 8000;
+  const channelData = audioBuffer.getChannelData(0);
+  const blockSize = Math.max(1, Math.floor(channelData.length / numBuckets));
+  const peaks = new Float32Array(numBuckets);
+
+  for (let i = 0; i < numBuckets; i++) {
+    const start = i * blockSize;
+    let max = 0;
+    for (let j = 0; j < blockSize && (start + j) < channelData.length; j += 4) {
+      const abs = Math.abs(channelData[start + j]);
+      if (abs > max) max = abs;
+    }
+    peaks[i] = max;
+  }
+  state.peaks = peaks;
+}
+
+/**
+ * ============================================================================
+ * 5. DETECCIÓN AUTOMÁTICA DE SILENCIOS (RMS)
+ * ============================================================================
+ */
+function detectSilencesAndSplit() {
+  if (!state.audioBuffer) return;
+
+  const thresholdDb = parseFloat(dom.silenceThreshold.value);
+  const minSilenceSec = parseFloat(dom.minSilenceDuration.value);
+  const minTrackSec = parseFloat(dom.minTrackDuration.value);
+  const paddingSec = parseFloat(dom.trackPadding.value);
+
+  const thresholdLinear = Math.pow(10, thresholdDb / 20);
+  const sr = state.audioBuffer.sampleRate;
+  const data = state.audioBuffer.getChannelData(0);
+  const duration = state.audioBuffer.duration;
+
+  const windowSize = Math.floor(sr * 0.02);
+  const totalWindows = Math.floor(data.length / windowSize);
+  const isSilent = new Uint8Array(totalWindows);
+
+  for (let w = 0; w < totalWindows; w++) {
+    const offset = w * windowSize;
+    let sumSq = 0;
+    for (let i = 0; i < windowSize; i += 2) {
+      const s = data[offset + i];
+      sumSq += s * s;
+    }
+    const rms = Math.sqrt(sumSq / (windowSize / 2));
+    isSilent[w] = rms < thresholdLinear ? 1 : 0;
+  }
+
+  const minSilentWindows = Math.ceil(minSilenceSec / 0.02);
+  const silences = [];
+  let silentStart = null;
+
+  for (let w = 0; w < totalWindows; w++) {
+    if (isSilent[w]) {
+      if (silentStart === null) silentStart = w;
+    } else {
+      if (silentStart !== null) {
+        const len = w - silentStart;
+        if (len >= minSilentWindows) {
+          silences.push({ start: silentStart * 0.02, end: w * 0.02 });
+        }
+        silentStart = null;
+      }
+    }
+  }
+  if (silentStart !== null && (totalWindows - silentStart) >= minSilentWindows) {
+    silences.push({ start: silentStart * 0.02, end: duration });
+  }
+
+  const detectedClips = [];
+  let cursor = 0;
+
+  for (let i = 0; i <= silences.length; i++) {
+    const segStart = cursor;
+    const segEnd = i < silences.length ? silences[i].start : duration;
+
+    if ((segEnd - segStart) >= minTrackSec) {
+      const paddedStart = Math.max(0, segStart - paddingSec);
+      const paddedEnd = Math.min(duration, segEnd + paddingSec);
+      const idx = detectedClips.length + 1;
+      detectedClips.push({
+        id: "clip_" + Date.now() + "_" + idx,
+        name: `Canción ${String(idx).padStart(2, "0")}`,
+        start: Number(paddedStart.toFixed(2)),
+        end: Number(paddedEnd.toFixed(2)),
+        color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+      });
+    }
+
+    if (i < silences.length) {
+      cursor = silences[i].end;
+    }
+  }
+
+  if (detectedClips.length === 0) {
+    showToast("⚠️ No se detectaron canciones con esos parámetros. Prueba subir el umbral dB.");
+    return;
+  }
+
+  state.clips = detectedClips;
+  state.selectedClipId = detectedClips[0].id;
+  renderClipsList();
+  drawWaveform();
+  showToast(`✨ Se han detectado ${detectedClips.length} canciones automáticamente`);
+}
+
+/**
+ * ============================================================================
+ * 6. RENDERIZADO DE ONDA E INTERACCIÓN VISUAL
+ * ============================================================================
+ */
+let dragState = null;
+
+function getCanvasMetrics() {
+  const wrapperWidth = dom.waveWrapper.clientWidth || 600;
+  const width = Math.max(wrapperWidth, Math.floor(wrapperWidth * state.zoom));
+  const height = 205;
+  return { width, height };
+}
+
+function timeToX(sec, width) {
+  if (!state.audioBuffer) return 0;
+  return (sec / state.audioBuffer.duration) * width;
+}
+
+function xToTime(x, width) {
+  if (!state.audioBuffer) return 0;
+  return Math.max(0, Math.min(state.audioBuffer.duration, (x / width) * state.audioBuffer.duration));
+}
+
+function drawWaveform() {
+  if (!state.audioBuffer || !state.peaks) return;
+
+  const { width, height } = getCanvasMetrics();
+  const dpr = window.devicePixelRatio || 1;
+
+  if (dom.waveCanvas.width !== width * dpr || dom.waveCanvas.height !== height * dpr) {
+    dom.waveCanvas.width = width * dpr;
+    dom.waveCanvas.height = height * dpr;
+    dom.waveCanvas.style.width = width + "px";
+    dom.waveCanvas.style.height = height + "px";
+  }
+
+  const ctx = dom.waveCanvas.getContext("2d");
+  ctx.save();
+  ctx.scale(dpr, dpr);
+
+  ctx.fillStyle = "#0b0d10";
+  ctx.fillRect(0, 0, width, height);
+
+  const midY = height / 2;
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, midY);
+  ctx.lineTo(width, midY);
+  ctx.stroke();
+
+  const peaks = state.peaks;
+  ctx.fillStyle = "#38bdf8";
+  for (let x = 0; x < width; x++) {
+    const pIdx = Math.floor((x / width) * peaks.length);
+    const amp = peaks[pIdx] || 0;
+    const barH = Math.max(2, amp * (height * 0.82));
+    ctx.fillRect(x, midY - barH / 2, 1.2, barH);
+  }
+
+  state.clips.forEach((clip, idx) => {
+    const x1 = timeToX(clip.start, width);
+    const x2 = timeToX(clip.end, width);
+    const w = Math.max(2, x2 - x1);
+    const isSelected = clip.id === state.selectedClipId;
+
+    ctx.fillStyle = isSelected ? "rgba(59, 130, 246, 0.28)" : "rgba(16, 185, 129, 0.16)";
+    ctx.fillRect(x1, 0, w, height);
+
+    ctx.fillStyle = isSelected ? "#60a5fa" : clip.color;
+    ctx.fillRect(x1, 0, 3, height);
+    ctx.fillRect(x2 - 3, 0, 3, height);
+
+    ctx.fillStyle = isSelected ? "#3b82f6" : "#1e293b";
+    const labelText = `${idx + 1}. ${clip.name}`;
+    ctx.font = "bold 11px system-ui, sans-serif";
+    const textW = ctx.measureText(labelText).width + 10;
+    ctx.fillRect(x1 + 3, 4, Math.min(textW, w - 4), 18);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(labelText, x1 + 8, 17, Math.max(10, w - 10));
+  });
+
+  const cursorSec = getCurrentCursorTime();
+  const cursorX = timeToX(cursorSec, width);
+  ctx.strokeStyle = "#ef4444";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cursorX, 0);
+  ctx.lineTo(cursorX, height);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+dom.waveCanvas.addEventListener("pointerdown", (e) => {
+  if (!state.audioBuffer) return;
+  const rect = dom.waveCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const { width } = getCanvasMetrics();
+  const clickTime = xToTime(x, width);
+
+  const edgeTolSec = xToTime(9, width);
+  for (const clip of state.clips) {
+    if (Math.abs(clickTime - clip.start) <= edgeTolSec) {
+      state.selectedClipId = clip.id;
+      dragState = { mode: "move-start", clipId: clip.id };
+      renderClipsList();
+      drawWaveform();
+      dom.waveCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (Math.abs(clickTime - clip.end) <= edgeTolSec) {
+      state.selectedClipId = clip.id;
+      dragState = { mode: "move-end", clipId: clip.id };
+      renderClipsList();
+      drawWaveform();
+      dom.waveCanvas.setPointerCapture(e.pointerId);
+      return;
+    }
+  }
+
+  const insideClip = state.clips.find(c => clickTime >= c.start && clickTime <= c.end);
+  if (insideClip) {
+    state.selectedClipId = insideClip.id;
+    seekTo(clickTime);
+    renderClipsList();
+    drawWaveform();
+    return;
+  }
+
+  const newId = "clip_" + Date.now();
+  const idx = state.clips.length + 1;
+  const newClip = {
+    id: newId,
+    name: `Canción ${String(idx).padStart(2, "0")}`,
+    start: Number(clickTime.toFixed(2)),
+    end: Number(clickTime.toFixed(2)),
+    color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+  };
+  state.clips.push(newClip);
+  state.selectedClipId = newId;
+  dragState = { mode: "create", clipId: newId, anchorTime: clickTime };
+  dom.waveCanvas.setPointerCapture(e.pointerId);
+  renderClipsList();
+  drawWaveform();
+});
+
+dom.waveCanvas.addEventListener("pointermove", (e) => {
+  if (!state.audioBuffer) return;
+  const rect = dom.waveCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const { width } = getCanvasMetrics();
+  const currentTime = xToTime(x, width);
+
+  if (!dragState) {
+    const edgeTolSec = xToTime(9, width);
+    const nearEdge = state.clips.some(c =>
+      Math.abs(currentTime - c.start) <= edgeTolSec || Math.abs(currentTime - c.end) <= edgeTolSec
+    );
+    dom.waveCanvas.style.cursor = nearEdge ? "ew-resize" : "crosshair";
+    return;
+  }
+
+  const clip = state.clips.find(c => c.id === dragState.clipId);
+  if (!clip) return;
+
+  if (dragState.mode === "create") {
+    clip.start = Number(Math.min(dragState.anchorTime, currentTime).toFixed(2));
+    clip.end = Number(Math.max(dragState.anchorTime, currentTime).toFixed(2));
+  } else if (dragState.mode === "move-start") {
+    clip.start = Number(Math.min(clip.end - 0.1, currentTime).toFixed(2));
+  } else if (dragState.mode === "move-end") {
+    clip.end = Number(Math.max(clip.start + 0.1, currentTime).toFixed(2));
+  }
+
+  renderClipsList();
+  drawWaveform();
+});
+
+dom.waveCanvas.addEventListener("pointerup", () => {
+  if (!dragState) return;
+  const clip = state.clips.find(c => c.id === dragState.clipId);
+  if (clip && (clip.end - clip.start) < 0.15) {
+    const clickPos = clip.start;
+    state.clips = state.clips.filter(c => c.id !== clip.id);
+    if (state.selectedClipId === clip.id) {
+      state.selectedClipId = state.clips[0]?.id || null;
+    }
+    seekTo(clickPos);
+  } else {
+    sortClipsChronologically();
+  }
+  dragState = null;
+  renderClipsList();
+  drawWaveform();
+});
+
+dom.waveCanvas.addEventListener("dblclick", (e) => {
+  if (!state.audioBuffer) return;
+  const rect = dom.waveCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const { width } = getCanvasMetrics();
+  const clickTime = xToTime(x, width);
+  const clip = state.clips.find(c => clickTime >= c.start && clickTime <= c.end);
+  if (clip) {
+    state.selectedClipId = clip.id;
+    renderClipsList();
+    playRange(clip.start, clip.end);
+  }
+});
+
+function sortClipsChronologically() {
+  state.clips.sort((a, b) => a.start - b.start);
+}
+
+/**
+ * ============================================================================
+ * 7. REPRODUCCIÓN DE AUDIO
+ * ============================================================================
+ */
+function playRange(startSec, endSec = null) {
+  if (!state.audioBuffer) return;
+  stopPlayback(false);
+
+  if (state.audioCtx.state === "suspended") {
+    state.audioCtx.resume().catch(() => {});
+  }
+
+  const source = state.audioCtx.createBufferSource();
+  source.buffer = state.audioBuffer;
+  source.connect(state.audioCtx.destination);
+
+  const durationToPlay = endSec !== null
+    ? Math.max(0.05, endSec - startSec)
+    : Math.max(0.05, state.audioBuffer.duration - startSec);
+
+  state.sourceNode = source;
+  state.playOffset = startSec;
+  state.playStartTime = state.audioCtx.currentTime;
+  state.playLimitEnd = endSec;
+  state.isPlaying = true;
+
+  source.start(0, startSec, durationToPlay);
+  dom.btnPlayPause.textContent = "⏸️ Pausar";
+
+  source.onended = () => {
+    if (state.isPlaying) {
+      state.isPlaying = false;
+      state.playOffset = endSec !== null ? endSec : 0;
+      dom.btnPlayPause.textContent = "▶️ Reproducir";
+      cancelAnimationFrame(state.animFrameId);
+      drawWaveform();
+      updateTimeDisplay();
+    }
+  };
+
+  const tick = () => {
+    if (!state.isPlaying) return;
+    drawWaveform();
+    updateTimeDisplay();
+    state.animFrameId = requestAnimationFrame(tick);
+  };
+  state.animFrameId = requestAnimationFrame(tick);
+}
+
+function stopPlayback(resetOffset = true) {
+  if (state.sourceNode) {
+    try {
+      state.sourceNode.onended = null;
+      state.sourceNode.stop();
+    } catch (_) {}
+    state.sourceNode = null;
+  }
+  state.isPlaying = false;
+  cancelAnimationFrame(state.animFrameId);
+  if (resetOffset) state.playOffset = 0;
+  dom.btnPlayPause.textContent = "▶️ Reproducir";
+  drawWaveform();
+  updateTimeDisplay();
+}
+
+function seekTo(sec) {
+  const wasPlaying = state.isPlaying;
+  stopPlayback(false);
+  state.playOffset = Math.max(0, Math.min(state.audioBuffer.duration, sec));
+  drawWaveform();
+  updateTimeDisplay();
+  if (wasPlaying) playRange(state.playOffset, null);
+}
+
+function updateTimeDisplay() {
+  const total = state.audioBuffer ? state.audioBuffer.duration : 0;
+  const cur = getCurrentCursorTime();
+  dom.timeDisplay.textContent = `${formatTime(cur)} / ${formatTime(total)}`;
+}
+
+/**
+ * ============================================================================
+ * 8. LISTA DE CORTES Y EXPORTACIÓN MP3
+ * ============================================================================
+ */
+function renderClipsList() {
+  dom.clipCount.textContent = state.clips.length;
+  dom.btnExportAllMp3.disabled = state.clips.length === 0;
+  dom.btnPlaySelected.disabled = !state.selectedClipId;
+
+  if (state.clips.length === 0) {
+    dom.clipsList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.86rem; padding: 10px 0;">
+      Aún no hay cortes. Arrastra sobre la forma de onda o usa la detección automática de silencios.
+    </p>`;
+    return;
+  }
+
+  dom.clipsList.innerHTML = "";
+  state.clips.forEach((clip, idx) => {
+    const row = document.createElement("div");
+    row.className = "clip-item" + (clip.id === state.selectedClipId ? " selected" : "");
+    row.onclick = (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+      state.selectedClipId = clip.id;
+      renderClipsList();
+      drawWaveform();
+    };
+
+    const dur = Math.max(0, clip.end - clip.start);
+
+    row.innerHTML = `
+      <div class="clip-num" style="background: ${clip.color}">${idx + 1}</div>
+      <input type="text" value="${clip.name.replace(/"/g, "&quot;")}" aria-label="Nombre de canción" />
+      <input type="number" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.start}" title="Inicio (seg)" />
+      <input type="number" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.end}" title="Fin (seg)" />
+      <div class="clip-duration">${formatTime(dur)}</div>
+      <div class="clip-actions">
+        <button type="button" class="btn-play" title="Escuchar este corte">▶️</button>
+        <button type="button" class="btn-mp3 success" title="Exportar este corte a MP3">⬇️ MP3</button>
+        <button type="button" class="btn-del danger" title="Eliminar corte">🗑️</button>
+      </div>
+    `;
+
+    const [inputName, inputStart, inputEnd] = row.querySelectorAll("input");
+    inputName.addEventListener("input", (e) => {
+      clip.name = e.target.value;
+      drawWaveform();
+    });
+    inputStart.addEventListener("change", (e) => {
+      clip.start = Math.max(0, Math.min(clip.end - 0.1, parseFloat(e.target.value) || 0));
+      sortClipsChronologically();
+      renderClipsList();
+      drawWaveform();
+    });
+    inputEnd.addEventListener("change", (e) => {
+      clip.end = Math.min(state.audioBuffer.duration, Math.max(clip.start + 0.1, parseFloat(e.target.value) || 0));
+      sortClipsChronologically();
+      renderClipsList();
+      drawWaveform();
+    });
+
+    row.querySelector(".btn-play").onclick = () => {
+      state.selectedClipId = clip.id;
+      renderClipsList();
+      playRange(clip.start, clip.end);
+    };
+
+    row.querySelector(".btn-mp3").onclick = () => exportSingleClipMp3(clip, idx + 1);
+
+    row.querySelector(".btn-del").onclick = () => {
+      state.clips = state.clips.filter(c => c.id !== clip.id);
+      if (state.selectedClipId === clip.id) {
+        state.selectedClipId = state.clips[0]?.id || null;
+      }
+      renderClipsList();
+      drawWaveform();
+    };
+
+    dom.clipsList.appendChild(row);
+  });
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+async function exportSingleClipMp3(clip, trackNumber) {
+  if (!state.audioBuffer) return;
+  const kbps = parseInt(dom.mp3Bitrate.value, 10) || 192;
+  showToast(`⏳ Codificando MP3: ${clip.name}...`, 10000);
+  await new Promise(r => setTimeout(r, 30));
+
+  const mp3Blob = PureMp3Encoder.encodeAudioBuffer(state.audioBuffer, clip.start, clip.end, kbps);
+  const prefix = String(trackNumber).padStart(2, "0");
+  const filename = `${prefix} - ${sanitizeFilename(clip.name)}.mp3`;
+  triggerDownload(mp3Blob, filename);
+  showToast(`✅ Exportado: ${filename}`);
+}
+
+async function exportAllClipsMp3() {
+  if (!state.audioBuffer || state.clips.length === 0) return;
+  for (let i = 0; i < state.clips.length; i++) {
+    await exportSingleClipMp3(state.clips[i], i + 1);
+    await new Promise(r => setTimeout(r, 350));
+  }
+  showToast(`🎉 Todos los (${state.clips.length}) archivos MP3 han sido exportados`);
+}
+
+/**
+ * ============================================================================
+ * 9. PERSISTENCIA DE PROYECTOS (INDEXEDDB Y COPIAS JSON)
+ * ============================================================================
+ */
+function saveCurrentProject() {
+  if (!state.audioBuffer) return;
+  state.projectName = dom.projectName.value.trim() || "Proyecto sin título";
+  showToast("💾 Guardando proyecto en dispositivo...");
+
+  const projectData = {
+    id: state.projectId || ("proj_" + Date.now()),
+    name: state.projectName,
+    audioFileName: state.audioFileName,
+    duration: state.audioBuffer.duration,
+    updatedAt: new Date().toISOString(),
+    clips: state.clips,
+    audioBlob: state.audioBlob
+  };
+
+  ProjectDB.saveProject(projectData)
+    .then(() => showToast("✅ Proyecto guardado localmente"))
+    .catch((err) => {
+      console.error(err);
+      showToast("❌ Error al guardar en almacenamiento local");
+    });
+}
+
+async function renderProjectsListInto(container, closeModalOnSelect = false) {
+  try {
+    const projects = await ProjectDB.getAllProjects();
+    projects.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+    container.innerHTML = "";
+    if (projects.length === 0) {
+      container.innerHTML = `<p style="color: var(--text-muted); font-size:0.85rem;">No hay proyectos guardados todavía.</p>`;
+      return 0;
+    }
+
+    projects.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "saved-proj-card";
+      const dateStr = new Date(p.updatedAt).toLocaleString();
+      card.innerHTML = `
+        <div>
+          <strong>${p.name}</strong>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+            Archivo: ${p.audioFileName} • ${p.clips?.length || 0} canciones • ${dateStr}
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" class="primary btn-load">Abrir</button>
+          <button type="button" class="danger btn-remove">🗑️</button>
+        </div>
+      `;
+
+      card.querySelector(".btn-load").onclick = async () => {
+        if (closeModalOnSelect) dom.projectsModal.classList.remove("open");
+        if (p.audioBlob) {
+          await loadAudioFile(p.audioBlob, p.audioFileName, p);
+        } else {
+          showToast("⚠️ Selecciona el audio original para cargar estos cortes.");
+        }
+      };
+
+      card.querySelector(".btn-remove").onclick = async () => {
+        await ProjectDB.deleteProject(p.id);
+        await renderProjectsListInto(container, closeModalOnSelect);
+        refreshHomeProjects();
+      };
+
+      container.appendChild(card);
+    });
+    return projects.length;
+  } catch (err) {
+    console.error(err);
+    return 0;
+  }
+}
+
+async function refreshHomeProjects() {
+  if (dom.workspace.classList.contains("active")) return;
+  const count = await renderProjectsListInto(dom.recentHomeList, false);
+  if (count > 0) {
+    dom.recentHomePanel.classList.add("visible");
+  } else {
+    dom.recentHomePanel.classList.remove("visible");
+  }
+}
+
+function openProjectsModal() {
+  dom.projectsModal.classList.add("open");
+  renderProjectsListInto(dom.savedProjectsList, true);
+}
+
+function exportProjectDefinitionJson() {
+  if (!state.audioBuffer) return;
+  const payload = {
+    app: "SongSplitr",
+    version: APP_VERSION,
+    projectName: dom.projectName.value.trim() || state.projectName,
+    audioFileName: state.audioFileName,
+    duration: state.audioBuffer.duration,
+    exportedAt: new Date().toISOString(),
+    clips: state.clips
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  triggerDownload(blob, `${sanitizeFilename(payload.projectName)}.json`);
+  showToast("📤 Copia de proyecto (.json) exportada");
+}
+
+async function importProjectDefinitionJson(file) {
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!Array.isArray(data.clips)) throw new Error("Formato inválido");
+
+    if (state.clips.length > 0) {
+      const ok = confirm("¿Quieres sobrescribir los cortes actuales con los del archivo importado?");
+      if (!ok) return;
+    }
+
+    state.projectName = data.projectName || state.projectName;
+    dom.projectName.value = state.projectName;
+    state.clips = data.clips.map((c, idx) => ({
+      id: c.id || ("clip_" + Date.now() + "_" + idx),
+      name: c.name || `Canción ${idx + 1}`,
+      start: Number(c.start) || 0,
+      end: Number(c.end) || 0,
+      color: c.color || CLIP_COLORS[idx % CLIP_COLORS.length]
+    }));
+    state.selectedClipId = state.clips[0]?.id || null;
+
+    if (!state.audioBuffer) {
+      showToast("📂 Copia importada. Selecciona ahora el archivo de audio: " + (data.audioFileName || ""));
+      dom.fileInputAudio.click();
+    } else {
+      renderClipsList();
+      drawWaveform();
+      showToast("✅ Cortes importados aplicados al audio actual");
+    }
+  } catch (err) {
+    showToast("❌ El archivo JSON no tiene un formato válido de SongSplitr");
+  }
+}
+
+/**
+ * ============================================================================
+ * 10. AYUDA, SERVICE WORKER E INSTALACIÓN PWA
+ * ============================================================================
+ */
+async function updateHelpSwInfo() {
+  dom.helpAppVersion.textContent = APP_VERSION;
+  dom.helpAppDate.textContent = APP_DATE;
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      const activeCache = keys.find(k => k.startsWith("songsplitr-")) || keys[0] || "ninguna";
+      dom.helpSwStatus.textContent = activeCache;
+      if (activeCache !== "ninguna" && activeCache !== EXPECTED_CACHE_PREFIX) {
+        dom.swVersionWarning.classList.add("visible");
+      } else {
+        dom.swVersionWarning.classList.remove("visible");
+      }
+    } else {
+      dom.helpSwStatus.textContent = "no soportado";
+    }
+  } catch (_) {
+    dom.helpSwStatus.textContent = "no disponible";
+  }
+}
+
+function openHelpModal() {
+  dom.helpModal.classList.add("open");
+  updateHelpSwInfo();
+}
+
+/**
+ * ============================================================================
+ * 11. EVENTOS DE INTERFAZ Y ARRANQUE OFFLINE-FIRST
+ * ============================================================================
+ */
+function setupEventListeners() {
+  dom.brandHelpTrigger.onclick = openHelpModal;
+  dom.btnHelp.onclick = openHelpModal;
+  dom.btnCloseHelpModal.onclick = () => dom.helpModal.classList.remove("open");
+
+  dom.btnCheckUpdate.onclick = async () => {
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          await reg.update();
+          showToast("🔄 Comprobación de actualización completada. Recarga si hay nueva versión.");
+          updateHelpSwInfo();
+          return;
+        }
+      }
+      showToast("ℹ️ Service Worker no registrado aún");
+    } catch (_) {
+      showToast("⚠️ No se pudo comprobar actualización sin conexión");
+    }
+  };
+
+  dom.btnOpenAudio.onclick = () => dom.fileInputAudio.click();
+  dom.dropzone.onclick = (e) => {
+    if (e.target.id === "btnHomeImportJson") return;
+    dom.fileInputAudio.click();
+  };
+
+  dom.fileInputAudio.onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const pendingClips = !state.audioBuffer && state.clips.length > 0
+        ? { id: "proj_" + Date.now(), name: state.projectName, clips: state.clips }
+        : null;
+      loadAudioFile(file, file.name, pendingClips);
+    }
+  };
+
+  dom.dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dom.dropzone.classList.add("dragover");
+  });
+  dom.dropzone.addEventListener("dragleave", () => dom.dropzone.classList.remove("dragover"));
+  dom.dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dom.dropzone.classList.remove("dragover");
+    const file = e.dataTransfer.files?.[0];
+    if (file) loadAudioFile(file, file.name);
+  });
+
+  dom.btnPlayPause.onclick = () => {
+    if (!state.audioBuffer) return;
+    if (state.isPlaying) {
+      const cur = getCurrentCursorTime();
+      stopPlayback(false);
+      state.playOffset = cur;
+      drawWaveform();
+      updateTimeDisplay();
+    } else {
+      playRange(state.playOffset, null);
+    }
+  };
+
+  dom.btnStop.onclick = () => stopPlayback(true);
+
+  dom.btnPlaySelected.onclick = () => {
+    const clip = state.clips.find(c => c.id === state.selectedClipId);
+    if (clip) playRange(clip.start, clip.end);
+  };
+
+  dom.btnSplitAtCursor.onclick = () => {
+    if (!state.audioBuffer) return;
+    const cursor = Number(getCurrentCursorTime().toFixed(2));
+    const target = state.clips.find(c => cursor > c.start + 0.15 && cursor < c.end - 0.15);
+    if (!target) {
+      showToast("⚠️ Coloca el cursor rojo dentro de un corte existente para dividirlo");
+      return;
+    }
+    const origEnd = target.end;
+    target.end = cursor;
+
+    const newClip = {
+      id: "clip_" + Date.now(),
+      name: target.name + " (Parte 2)",
+      start: cursor,
+      end: origEnd,
+      color: CLIP_COLORS[state.clips.length % CLIP_COLORS.length]
+    };
+    state.clips.push(newClip);
+    sortClipsChronologically();
+    state.selectedClipId = newClip.id;
+    renderClipsList();
+    drawWaveform();
+    showToast("✂️ Corte dividido en dos partes");
+  };
+
+  dom.zoomSlider.oninput = (e) => {
+    state.zoom = parseFloat(e.target.value);
+    dom.zoomLabel.textContent = state.zoom + "x";
+    drawWaveform();
+  };
+
+  dom.silenceThreshold.oninput = (e) => {
+    dom.valThreshold.textContent = `${e.target.value} dB`;
+    saveSettingsToLocalStorage();
+  };
+  dom.minSilenceDuration.oninput = (e) => {
+    dom.valMinSilence.textContent = `${e.target.value} s`;
+    saveSettingsToLocalStorage();
+  };
+  dom.minTrackDuration.oninput = (e) => {
+    dom.valMinTrack.textContent = `${e.target.value} s`;
+    saveSettingsToLocalStorage();
+  };
+  dom.trackPadding.oninput = (e) => {
+    dom.valPadding.textContent = `${e.target.value} s`;
+    saveSettingsToLocalStorage();
+  };
+  dom.mp3Bitrate.onchange = saveSettingsToLocalStorage;
+
+  dom.btnDetectSilences.onclick = detectSilencesAndSplit;
+
+  dom.btnClearClips.onclick = () => {
+    state.clips = [];
+    state.selectedClipId = null;
+    renderClipsList();
+    drawWaveform();
+  };
+
+  dom.btnAddManualClip.onclick = () => {
+    if (!state.audioBuffer) return;
+    const start = Number(getCurrentCursorTime().toFixed(2));
+    const end = Number(Math.min(state.audioBuffer.duration, start + 15).toFixed(2));
+    const idx = state.clips.length + 1;
+    const clip = {
+      id: "clip_" + Date.now(),
+      name: `Canción ${String(idx).padStart(2, "0")}`,
+      start,
+      end,
+      color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+    };
+    state.clips.push(clip);
+    sortClipsChronologically();
+    state.selectedClipId = clip.id;
+    renderClipsList();
+    drawWaveform();
+  };
+
+  dom.btnExportAllMp3.onclick = exportAllClipsMp3;
+  dom.btnSaveProject.onclick = saveCurrentProject;
+  dom.btnOpenProjects.onclick = openProjectsModal;
+  dom.btnCloseProjectsModal.onclick = () => dom.projectsModal.classList.remove("open");
+  dom.btnExportJson.onclick = exportProjectDefinitionJson;
+  dom.btnImportJson.onclick = () => dom.fileInputJson.click();
+  dom.btnHomeImportJson.onclick = () => dom.fileInputJson.click();
+  dom.fileInputJson.onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) importProjectDefinitionJson(file);
+    e.target.value = "";
+  };
+
+  // Instalación PWA
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    state.deferredInstallPrompt = e;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (!isStandalone) {
+      dom.btnInstallApp.style.display = "inline-flex";
+    }
+  });
+
+  dom.btnInstallApp.onclick = () => {
+    if (!state.deferredInstallPrompt) return;
+    state.deferredInstallPrompt.prompt();
+    state.deferredInstallPrompt.userChoice.finally(() => {
+      state.deferredInstallPrompt = null;
+      dom.btnInstallApp.style.display = "none";
+    });
+  };
+
+  window.addEventListener("appinstalled", () => {
+    state.deferredInstallPrompt = null;
+    dom.btnInstallApp.style.display = "none";
+    showToast("✅ SongSplitr instalada correctamente");
+  });
+
+  window.addEventListener("online", updateNetworkBadge);
+  window.addEventListener("offline", updateNetworkBadge);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+      e.preventDefault();
+      dom.btnPlayPause.click();
+    }
+  });
+
+  window.addEventListener("resize", drawWaveform);
+}
+
+function bootApp() {
+  // 1. Persistencia de almacenamiento sin bloquear
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+
+  // 2. Leer ajustes locales
+  loadSettingsFromLocalStorage();
+  setupEventListeners();
+
+  // 3. Pintar datos locales (proyectos guardados en IndexedDB)
+  refreshHomeProjects();
+
+  // 4. Estado de red
+  updateNetworkBadge();
+
+  // Ocultar botón instalar si ya corre en standalone
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+    dom.btnInstallApp.style.display = "none";
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootApp);
+} else {
+  bootApp();
+}
+
+// Registrar Service Worker en load
+window.addEventListener("load", () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
