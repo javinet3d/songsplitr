@@ -828,7 +828,7 @@
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.0.0</strong> · Última versión: <strong id="helpAppDate">10/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.0.1</strong> · Última versión: <strong id="helpAppDate">10/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.76rem;">🔄 Buscar actualización</button>
@@ -849,7 +849,7 @@
  * CONSTANTES DE VERSIÓN (Deben coincidir con sw.js)
  * ============================================================================
  */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const APP_DATE = '10/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
@@ -1235,7 +1235,7 @@ function formatTime(sec) {
 }
 
 function sanitizeFilename(name) {
-  return (name || "corte").replace(/[<>:"/\|?* -]/g, "_").trim() || "corte";
+  return (name || "corte").replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim() || "corte";
 }
 
 function getCurrentCursorTime() {
