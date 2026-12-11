@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1115" />
-  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de silencios y exportación a MP3 offline." />
+  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de silencios y baquetas, y exportación a MP3 offline." />
   <title>SongSplitr — Cortador y Divisor de Canciones Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='11' y='24' width='4' height='16' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='4' height='32' rx='2' fill='%23fff'/%3E%3Crect x='25' y='20' width='4' height='24' rx='2' fill='%23fff'/%3E%3Crect x='35' y='14' width='4' height='36' rx='2' fill='%237dd3fc'/%3E%3Crect x='42' y='21' width='4' height='22' rx='2' fill='%237dd3fc'/%3E%3Crect x='49' y='25' width='4' height='14' rx='2' fill='%237dd3fc'/%3E%3Crect x='31' y='10' width='2.5' height='44' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -147,7 +147,6 @@
       color: #fcd34d;
     }
 
-    /* Botón Menú y Dropdown */
     .menu-btn {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -241,7 +240,6 @@
       font-weight: 700;
     }
 
-    /* Botones generales */
     button, .btn {
       background: var(--bg-card);
       color: var(--text-main);
@@ -303,7 +301,6 @@
       background: rgba(239, 68, 68, 0.15);
     }
 
-    /* Botones solo icono en transporte */
     button.icon-only {
       width: 36px;
       height: 36px;
@@ -438,7 +435,7 @@
       color: var(--text-muted);
     }
 
-    /* Transport & Speed Toolbar */
+    /* Transport, dB Meter & Speed Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -463,6 +460,25 @@
       border-radius: 7px;
       font-size: 0.82rem;
       color: #38bdf8;
+    }
+
+    .db-meter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--wave-bg);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #10b981;
+      min-width: 78px;
+      text-align: center;
+      transition: color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .db-meter.silent {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
     }
 
     .speed-control {
@@ -492,7 +508,7 @@
       cursor: pointer;
     }
 
-    /* Waveform Viewport (gestos táctiles y ratón directos) */
+    /* Waveform Viewport */
     .wave-viewport {
       position: relative;
       width: 100%;
@@ -524,16 +540,6 @@
       border-radius: 6px;
       pointer-events: none;
       font-family: ui-monospace, monospace;
-    }
-
-    .wave-hint {
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      margin-top: 6px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
     }
 
     /* Panel Detección Automática Compacto y Ocultable */
@@ -589,7 +595,36 @@
       height: 18px;
     }
 
-    /* Lista de Canciones Compacta (1 línea por canción en desktop, ultra compacta en móvil) */
+    .drumstick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+
+    .drumstick-row label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .drumstick-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Lista de Canciones Compacta */
     .clips-list {
       display: flex;
       flex-direction: column;
@@ -724,7 +759,7 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      max-width: 640px;
+      max-width: 660px;
       width: 100%;
       max-height: 88vh;
       display: flex;
@@ -941,6 +976,8 @@
             <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
           </button>
           <div class="time-display" id="timeDisplay">00:00.00 / 00:00.00</div>
+          <!-- Marcador de dB en la posición del cursor -->
+          <div class="db-meter" id="cursorDbDisplay" title="Nivel de volumen (dB) en el punto del cursor rojo">-∞ dB</div>
         </div>
 
         <!-- Barra de Velocidad Progresiva 0.25x a 16x -->
@@ -957,17 +994,12 @@
         <canvas id="waveCanvas"></canvas>
         <div class="wave-zoom-badge" id="waveZoomBadge">1.0x</div>
       </div>
-
-      <div class="wave-hint">
-        <span>👆 <strong>Clic:</strong> mover cursor • <strong>Mantener pulsado / Clic derecho:</strong> añadir marca • <strong>Arrastrar borde:</strong> ajustar</span>
-        <span>🔍 <strong>Pinch / Rueda:</strong> zoom • <strong>2 dedos / Arrastrar fondo:</strong> desplazar onda</span>
-      </div>
     </div>
 
     <!-- Detección Automática de Silencios (Compacta y Ocultable) -->
     <div class="panel detector-panel">
       <div class="detector-toggle-header" id="detectorToggle">
-        <div class="panel-title">⚡ Detección Automática de Silencios <span id="detectorChevron" style="font-size:0.75rem;">▼</span></div>
+        <div class="panel-title">⚡ Detección Automática <span id="detectorChevron" style="font-size:0.75rem;">▼</span></div>
         <div class="toolbar-group" onclick="event.stopPropagation()">
           <button id="btnDetectSilences" class="primary" style="padding:4px 9px; font-size:0.78rem;">✨ Detectar</button>
           <button id="btnClearClips" class="danger" style="padding:4px 8px; font-size:0.78rem;" title="Limpiar todos los cortes">🗑️</button>
@@ -984,13 +1016,20 @@
             <input type="range" id="minSilenceDuration" min="0.3" max="8" step="0.1" value="1.5" />
           </div>
           <div class="field">
-            <label><span>Canción mínima</span><strong id="valMinTrack">5.0 s</strong></label>
-            <input type="range" id="minTrackDuration" min="1" max="60" step="1" value="5" />
+            <label><span>Canción mínima</span><strong id="valMinTrack">00:30</strong></label>
+            <input type="range" id="minTrackDuration" min="1" max="120" step="1" value="30" />
           </div>
           <div class="field">
             <label><span>Margen / Padding</span><strong id="valPadding">0.25 s</strong></label>
-            <input type="range" id="trackPadding" min="0" max="2" step="0.05" value="0.25" />
+            <input type="range" id="trackPadding" min="0" max="5" step="0.05" value="0.25" />
           </div>
+        </div>
+        <div class="drumstick-row">
+          <label for="detectDrumsticks">
+            <input type="checkbox" id="detectDrumsticks" checked />
+            <span>🥁 Detectar cuenta de baquetas (1-2-3-4) al inicio de cada canción</span>
+          </label>
+          <span style="font-size:0.73rem; color:var(--text-muted);">Analiza golpes secos previos al arranque</span>
         </div>
       </div>
     </div>
@@ -1044,20 +1083,25 @@
       </p>
 
       <div class="help-section">
-        <h4>1. Gestos en la forma de onda</h4>
+        <h4>1. Opciones de Detección Automática</h4>
         <ul>
-          <li><strong>Clic / toque corto:</strong> Mueve el cursor rojo de reproducción a ese punto.</li>
-          <li><strong>Pulsación prolongada (o clic derecho en PC):</strong> Crea una nueva marca/canción en ese punto.</li>
-          <li><strong>Arrastrar borde izquierdo/derecho de un bloque:</strong> Ajusta el inicio o fin con precisión.</li>
-          <li><strong>Pinch con 2 dedos (o rueda del ratón en PC):</strong> Zoom continuo sin límite hacia dentro o fuera.</li>
-          <li><strong>Desplazar 2 dedos (o arrastrar el fondo en PC):</strong> Desplaza horizontalmente la onda cuando hay zoom.</li>
+          <li><strong>Umbral de silencio (dB):</strong> Nivel de volumen por debajo del cual el sistema considera que hay silencio. Sitúa el cursor rojo en una pausa entre canciones y mira el indicador de <strong>dB</strong> junto al reloj para elegir el valor ideal.</li>
+          <li><strong>Silencio mínimo (seg):</strong> Tiempo seguido que el audio debe permanecer en silencio para separar una canción de la siguiente (evita cortar pausas dramáticas dentro de un mismo tema).</li>
+          <li><strong>Canción mínima (hasta 2:00):</strong> Duración mínima que debe tener un bloque para considerarse una canción válida y descartar ruidos cortos o pruebas de sonido.</li>
+          <li><strong>Margen / Padding (hasta 5.0 s):</strong> Tiempo extra de aire que se añade antes del inicio y después del final de cada canción para no cortar ataques iniciales ni colas de reverberación.</li>
+          <li><strong>🥁 Detectar cuenta de baquetas:</strong> Busca golpes secos y breves (clics de baquetas de batería) justo antes de que empiece la música e incluye esa cuenta atrás dentro del corte de la canción.</li>
         </ul>
       </div>
 
       <div class="help-section">
-        <h4>2. Botón de enfoque en canciones (🎯)</h4>
+        <h4>2. Gestos en la forma de onda y controles</h4>
         <ul>
-          <li>Cada canción en la lista incluye un botón <strong>🎯</strong>: al activarlo, la vista se desplaza automáticamente al visor de onda y ajusta el zoom exactamente sobre esa canción.</li>
+          <li><strong>Clic / toque corto:</strong> Mueve el cursor rojo de reproducción a ese punto y muestra su nivel en <strong>dB</strong>.</li>
+          <li><strong>Pulsación prolongada (o clic derecho en PC):</strong> Crea una nueva marca/canción en esa posición.</li>
+          <li><strong>Arrastrar borde izquierdo/derecho de un bloque:</strong> Ajusta el inicio o fin con precisión.</li>
+          <li><strong>Pinch con 2 dedos (o rueda del ratón en PC):</strong> Zoom continuo sin límite hacia dentro o fuera.</li>
+          <li><strong>Desplazar 2 dedos (o arrastrar el fondo en PC):</strong> Desplaza horizontalmente la onda cuando hay zoom.</li>
+          <li><strong>Botón 🎯 en cada canción:</strong> Hace zoom automático sobre esa canción y centra el visor de onda en ella.</li>
         </ul>
       </div>
 
@@ -1069,7 +1113,7 @@
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.1.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.2.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
@@ -1085,7 +1129,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
@@ -1383,10 +1427,10 @@ const state = {
   clips: [],
   selectedClipId: null,
   focusedClipId: null,
-  zoom: 1,         // Sin límite superior (1 = onda completa)
-  viewStart: 0,    // Inicio de ventana visible en segundos
-  playbackRate: 1, // 0.25x a 16x
-  uiScale: 1,      // Escala de tamaño de texto
+  zoom: 1,
+  viewStart: 0,
+  playbackRate: 1,
+  uiScale: 1,
   isPlaying: false,
   playStartAudioTime: 0,
   playStartOffset: 0,
@@ -1434,6 +1478,7 @@ const dom = {
   btnSplitAtCursor: document.getElementById("btnSplitAtCursor"),
   btnResetZoom: document.getElementById("btnResetZoom"),
   timeDisplay: document.getElementById("timeDisplay"),
+  cursorDbDisplay: document.getElementById("cursorDbDisplay"),
   speedSlider: document.getElementById("speedSlider"),
   speedLabel: document.getElementById("speedLabel"),
   waveViewport: document.getElementById("waveViewport"),
@@ -1446,6 +1491,7 @@ const dom = {
   minSilenceDuration: document.getElementById("minSilenceDuration"),
   minTrackDuration: document.getElementById("minTrackDuration"),
   trackPadding: document.getElementById("trackPadding"),
+  detectDrumsticks: document.getElementById("detectDrumsticks"),
   valThreshold: document.getElementById("valThreshold"),
   valMinSilence: document.getElementById("valMinSilence"),
   valMinTrack: document.getElementById("valMinTrack"),
@@ -1486,6 +1532,13 @@ function formatTime(sec) {
   return `${String(mins).padStart(2, "0")}:${String(whole).padStart(2, "0")}.${String(ms).padStart(2, "0")}`;
 }
 
+function formatMinSec(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
 function sanitizeFilename(name) {
   return (name || "corte").replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim() || "corte";
 }
@@ -1495,6 +1548,30 @@ function getCurrentCursorTime() {
   if (!state.isPlaying) return state.playStartOffset;
   const elapsed = (state.audioCtx.currentTime - state.playStartAudioTime) * state.playbackRate;
   return Math.min(state.audioBuffer.duration, state.playStartOffset + elapsed);
+}
+
+/* Calcular dB RMS en una ventana de 40 ms alrededor de `sec` */
+function getDbAtTime(sec) {
+  if (!state.audioBuffer) return -Infinity;
+  const sr = state.audioBuffer.sampleRate;
+  const data = state.audioBuffer.getChannelData(0);
+  const halfWin = Math.floor(sr * 0.02);
+  const center = Math.floor(sec * sr);
+  const start = Math.max(0, center - halfWin);
+  const end = Math.min(data.length, center + halfWin);
+  if (end <= start) return -Infinity;
+
+  let sumSq = 0;
+  let count = 0;
+  for (let i = start; i < end; i += 2) {
+    const v = data[i];
+    sumSq += v * v;
+    count++;
+  }
+  if (count === 0) return -Infinity;
+  const rms = Math.sqrt(sumSq / count);
+  if (rms <= 1e-6) return -120;
+  return 20 * Math.log10(rms);
 }
 
 function applyUiScale(scale) {
@@ -1511,6 +1588,7 @@ function saveSettingsToLocalStorage() {
       minSilence: dom.minSilenceDuration.value,
       minTrack: dom.minTrackDuration.value,
       padding: dom.trackPadding.value,
+      detectDrumsticks: dom.detectDrumsticks.checked,
       bitrate: dom.mp3Bitrate.value,
       uiScale: state.uiScale
     };
@@ -1533,11 +1611,14 @@ function loadSettingsFromLocalStorage() {
     }
     if (s.minTrack) {
       dom.minTrackDuration.value = s.minTrack;
-      dom.valMinTrack.textContent = `${s.minTrack} s`;
+      dom.valMinTrack.textContent = formatMinSec(parseFloat(s.minTrack));
     }
     if (s.padding) {
       dom.trackPadding.value = s.padding;
       dom.valPadding.textContent = `${s.padding} s`;
+    }
+    if (typeof s.detectDrumsticks === "boolean") {
+      dom.detectDrumsticks.checked = s.detectDrumsticks;
     }
     if (s.bitrate) {
       dom.mp3Bitrate.value = s.bitrate;
@@ -1558,9 +1639,7 @@ function updateNetworkBadge() {
   }
 }
 
-/* Mapeo progresivo (logarítmico) de slider 0..100 a velocidad 0.25x..16x con 1.00x en 33.33 */
 function sliderToSpeed(val) {
-  // 0 -> 0.25 (2^-2), 33.333 -> 1.0 (2^0), 100 -> 16.0 (2^4)
   const exp = -2 + (val / 100) * 6;
   const raw = Math.pow(2, exp);
   if (Math.abs(raw - 1.0) < 0.04) return 1.0;
@@ -1643,7 +1722,6 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
 }
 
 function computeWaveformPeaks(audioBuffer) {
-  // Alta resolución (24.000 muestras) para permitir zoom extremo sin pixelación excesiva
   const numBuckets = 24000;
   const channelData = audioBuffer.getChannelData(0);
   const blockSize = Math.max(1, Math.floor(channelData.length / numBuckets));
@@ -1664,9 +1742,81 @@ function computeWaveformPeaks(audioBuffer) {
 
 /**
  * ============================================================================
- * 5. DETECCIÓN AUTOMÁTICA DE SILENCIOS (RMS)
+ * 5. DETECCIÓN AUTOMÁTICA DE SILENCIOS Y CUENTA DE BAQUETAS
  * ============================================================================
  */
+function findDrumstickCountInStart(data, sr, songStartSec, earliestSearchSec, thresholdLinear) {
+  // Analiza los últimos hasta 4.5 segundos previos al inicio de la canción en ventanas de 25ms
+  const lookbackStart = Math.max(earliestSearchSec, songStartSec - 4.5);
+  if (songStartSec - lookbackStart < 0.6) return songStartSec;
+
+  const winSec = 0.025;
+  const winSamples = Math.floor(sr * winSec);
+  const startWin = Math.floor(lookbackStart / winSec);
+  const endWin = Math.floor(songStartSec / winSec);
+  if (endWin - startWin < 12) return songStartSec;
+
+  // Calcular envolvente RMS por ventana de 25 ms
+  const env = [];
+  for (let w = startWin; w < endWin; w++) {
+    const off = w * winSamples;
+    let sumSq = 0;
+    let cnt = 0;
+    for (let i = 0; i < winSamples && (off + i) < data.length; i += 2) {
+      const s = data[off + i];
+      sumSq += s * s;
+      cnt++;
+    }
+    env.push(cnt > 0 ? Math.sqrt(sumSq / cnt) : 0);
+  }
+
+  // Detectar transitorios breves e impulsivos (golpes de baqueta: 1 a 5 ventanas de 25ms = 25-125ms)
+  // con amplitud destacada respecto al ruido de fondo pero separados por pausas
+  const minHitAmp = Math.max(thresholdLinear * 0.55, 0.008);
+  const hits = [];
+  let runStart = null;
+
+  for (let i = 0; i < env.length; i++) {
+    const prev = i > 0 ? env[i - 1] : 0;
+    const isPeak = env[i] >= minHitAmp;
+    if (isPeak) {
+      if (runStart === null) runStart = i;
+    } else {
+      if (runStart !== null) {
+        const durWins = i - runStart;
+        // Un golpe de baqueta es seco y corto (<= 150ms = 6 ventanas)
+        if (durWins >= 1 && durWins <= 6) {
+          const hitTime = (startWin + runStart) * winSec;
+          hits.push(hitTime);
+        }
+        runStart = null;
+      }
+    }
+  }
+
+  if (hits.length < 2) return songStartSec;
+
+  // Filtrar golpes que tengan separación rítmica típica de cuenta atrás (entre 0.25s y 1.3s)
+  // Empezar desde el último golpe hacia atrás
+  const validChain = [hits[hits.length - 1]];
+  for (let i = hits.length - 2; i >= 0; i--) {
+    const gap = validChain[0] - hits[i];
+    if (gap >= 0.22 && gap <= 1.35) {
+      validChain.unshift(hits[i]);
+    } else if (gap > 1.35) {
+      break;
+    }
+  }
+
+  // Si hay al menos 2 golpes rítmicos previos al arranque de la canción (ej. "1-2-3-4" o "3-4"),
+  // adelantar el inicio del corte justo antes del primer golpe de baqueta
+  if (validChain.length >= 2 && (songStartSec - validChain[validChain.length - 1]) <= 1.4) {
+    return Math.max(earliestSearchSec, validChain[0] - 0.08);
+  }
+
+  return songStartSec;
+}
+
 function detectSilencesAndSplit() {
   if (!state.audioBuffer) return;
 
@@ -1674,6 +1824,7 @@ function detectSilencesAndSplit() {
   const minSilenceSec = parseFloat(dom.minSilenceDuration.value);
   const minTrackSec = parseFloat(dom.minTrackDuration.value);
   const paddingSec = parseFloat(dom.trackPadding.value);
+  const useDrumsticks = dom.detectDrumsticks.checked;
 
   const thresholdLinear = Math.pow(10, thresholdDb / 20);
   const sr = state.audioBuffer.sampleRate;
@@ -1718,13 +1869,24 @@ function detectSilencesAndSplit() {
 
   const detectedClips = [];
   let cursor = 0;
+  let drumstickHitsDetected = 0;
 
   for (let i = 0; i <= silences.length; i++) {
     const segStart = cursor;
     const segEnd = i < silences.length ? silences[i].start : duration;
 
     if ((segEnd - segStart) >= minTrackSec) {
-      const paddedStart = Math.max(0, segStart - paddingSec);
+      let effectiveStart = segStart;
+      if (useDrumsticks) {
+        const prevLimit = detectedClips.length > 0 ? detectedClips[detectedClips.length - 1].end : 0;
+        const stickStart = findDrumstickCountInStart(data, sr, segStart, prevLimit, thresholdLinear);
+        if (stickStart < segStart - 0.15) {
+          effectiveStart = stickStart;
+          drumstickHitsDetected++;
+        }
+      }
+
+      const paddedStart = Math.max(0, effectiveStart - paddingSec);
       const paddedEnd = Math.min(duration, segEnd + paddingSec);
       const idx = detectedClips.length + 1;
       detectedClips.push({
@@ -1751,12 +1913,14 @@ function detectSilencesAndSplit() {
   state.focusedClipId = null;
   renderClipsList();
   drawWaveform();
-  showToast(`✨ ${detectedClips.length} canciones detectadas`);
+
+  const extraMsg = drumstickHitsDetected > 0 ? ` (${drumstickHitsDetected} con baquetas)` : "";
+  showToast(`✨ ${detectedClips.length} canciones detectadas${extraMsg}`);
 }
 
 /**
  * ============================================================================
- * 6. VISOR DE ONDA VIRTUALIZADO (ZOOM ILIMITADO, PAN, PULSACIÓN PROLONGADA)
+ * 6. VISOR DE ONDA VIRTUALIZADO
  * ============================================================================
  */
 function getVisibleDuration() {
@@ -1789,13 +1953,11 @@ function xToTime(x, width) {
 function zoomAtPoint(newZoom, anchorX, width) {
   if (!state.audioBuffer) return;
   const anchorTime = xToTime(anchorX, width);
-  // Sin límite superior de zoom in; mínimo 1x
   state.zoom = Math.max(1, newZoom);
   const newVisDur = getVisibleDuration();
   state.viewStart = anchorTime - (anchorX / width) * newVisDur;
   clampViewStart();
 
-  // Si el usuario hace zoom manual, desactivar bloqueo de enfoque de canción
   if (state.focusedClipId) {
     state.focusedClipId = null;
     renderClipsList();
@@ -1811,7 +1973,6 @@ function focusWaveOnClip(clip) {
   if (!state.audioBuffer || !clip) return;
   const totalDur = state.audioBuffer.duration;
   const clipDur = Math.max(0.5, clip.end - clip.start);
-  // Dejar un 12% de margen visual a cada lado de la canción
   const targetWindow = Math.min(totalDur, clipDur * 1.24);
   state.zoom = Math.max(1, totalDur / targetWindow);
   const center = (clip.start + clip.end) / 2;
@@ -1823,7 +1984,6 @@ function focusWaveOnClip(clip) {
     : `${state.zoom.toFixed(1)}x`;
   drawWaveform();
 
-  // Desplazar suavemente la vista hacia el visor de waveform
   dom.waveformPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
@@ -1884,7 +2044,6 @@ function drawWaveform() {
   const viewEnd = state.viewStart + visDur;
   const peaks = state.peaks;
 
-  // Dibujar forma de onda solo en la ventana visible
   ctx.fillStyle = "#38bdf8";
   for (let x = 0; x < width; x++) {
     const t0 = state.viewStart + (x / width) * visDur;
@@ -1901,7 +2060,6 @@ function drawWaveform() {
     ctx.fillRect(x, midY - barH / 2, 1.25, barH);
   }
 
-  // Dibujar cortes visibles
   state.clips.forEach((clip, idx) => {
     if (clip.end < state.viewStart || clip.start > viewEnd) return;
     const x1 = timeToX(clip.start, width);
@@ -1912,12 +2070,10 @@ function drawWaveform() {
     ctx.fillStyle = isSelected ? "rgba(59, 130, 246, 0.28)" : "rgba(16, 185, 129, 0.16)";
     ctx.fillRect(x1, 0, w, height);
 
-    // Bordes laterales arrastrables (4px de ancho)
     ctx.fillStyle = isSelected ? "#60a5fa" : clip.color;
     ctx.fillRect(x1, 0, 4, height);
     ctx.fillRect(x2 - 4, 0, 4, height);
 
-    // Etiqueta del corte
     if (w > 24) {
       ctx.fillStyle = isSelected ? "#2563eb" : "#1e293b";
       const labelText = `${idx + 1}. ${clip.name}`;
@@ -1931,7 +2087,6 @@ function drawWaveform() {
     }
   });
 
-  // Cursor rojo de reproducción
   const cursorSec = getCurrentCursorTime();
   if (cursorSec >= state.viewStart && cursorSec <= viewEnd) {
     const cursorX = timeToX(cursorSec, width);
@@ -1948,12 +2103,7 @@ function drawWaveform() {
 
 /**
  * ============================================================================
- * 7. GESTOS EN WAVEFORM:
- * - Clic corto -> desplazar cursor a esa zona
- * - Pulsación prolongada (o botón derecho en PC) -> añadir marca
- * - Arrastrar borde -> redimensionar corte
- * - Pinch / Rueda ratón -> zoom in/out sin límite
- * - 2 dedos / Arrastrar fondo en PC -> desplazar wave (pan)
+ * 7. GESTOS EN WAVEFORM
  * ============================================================================
  */
 const activePointers = new Map();
@@ -1987,7 +2137,6 @@ dom.waveViewport.addEventListener("wheel", (e) => {
 
 dom.waveViewport.addEventListener("pointerdown", (e) => {
   if (!state.audioBuffer) return;
-  // Ignorar botón derecho aquí porque lo maneja contextmenu
   if (e.button === 2) return;
 
   dom.waveViewport.setPointerCapture(e.pointerId);
@@ -1996,7 +2145,6 @@ dom.waveViewport.addEventListener("pointerdown", (e) => {
   const rect = dom.waveViewport.getBoundingClientRect();
   const width = rect.width;
 
-  // Si hay 2 dedos activos -> iniciar Pinch Zoom + Pan con 2 dedos
   if (activePointers.size === 2) {
     clearLongPress();
     const pts = Array.from(activePointers.values());
@@ -2012,12 +2160,10 @@ dom.waveViewport.addEventListener("pointerdown", (e) => {
     return;
   }
 
-  // 1 puntero (ratón izquierdo o 1 dedo táctil)
   const localX = e.clientX - rect.left;
   const clickTime = xToTime(localX, width);
   const edgeTolSec = (11 / width) * getVisibleDuration();
 
-  // Comprobar si toca borde de algún corte
   for (const clip of state.clips) {
     if (Math.abs(clickTime - clip.start) <= edgeTolSec) {
       state.selectedClipId = clip.id;
@@ -2035,7 +2181,6 @@ dom.waveViewport.addEventListener("pointerdown", (e) => {
     }
   }
 
-  // Preparar posible Pan (arrastre en PC o 1 dedo) o Clic corto o Pulsación prolongada
   gesture = {
     type: "pending",
     startX: e.clientX,
@@ -2065,7 +2210,6 @@ dom.waveViewport.addEventListener("pointermove", (e) => {
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   }
 
-  // Cursor visual en PC cuando no hay gesto activo
   if (!gesture) {
     const localX = e.clientX - rect.left;
     const hoverTime = xToTime(localX, width);
@@ -2077,7 +2221,6 @@ dom.waveViewport.addEventListener("pointermove", (e) => {
     return;
   }
 
-  // Gesto Pinch + Desplazamiento con 2 dedos
   if (gesture.type === "pinch" && activePointers.size >= 2) {
     const pts = Array.from(activePointers.values());
     const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
@@ -2101,7 +2244,6 @@ dom.waveViewport.addEventListener("pointermove", (e) => {
     return;
   }
 
-  // Redimensionar borde izquierdo o derecho
   if (gesture.type === "move-start" || gesture.type === "move-end") {
     const localX = e.clientX - rect.left;
     const t = xToTime(localX, width);
@@ -2117,7 +2259,6 @@ dom.waveViewport.addEventListener("pointermove", (e) => {
     return;
   }
 
-  // Arrastrar fondo -> Pan horizontal de la wave
   if (gesture.type === "pending" || gesture.type === "pan") {
     const dx = e.clientX - gesture.startX;
     if (Math.abs(dx) > 6) {
@@ -2147,7 +2288,6 @@ function handlePointerEnd(e) {
   if (!gesture) return;
 
   if (gesture.type === "pending" && !gesture.moved && !gesture.longPressed) {
-    // Clic corto: desplazarse (mover cursor de reproducción) a esa zona
     const insideClip = state.clips.find(c => gesture.clickTime >= c.start && gesture.clickTime <= c.end);
     if (insideClip) {
       state.selectedClipId = insideClip.id;
@@ -2175,7 +2315,7 @@ function sortClipsChronologically() {
 
 /**
  * ============================================================================
- * 8. REPRODUCCIÓN DE AUDIO CON VELOCIDAD PROGRESIVA (0.25x - 16x)
+ * 8. REPRODUCCIÓN Y MARCADOR DE DECIBELIOS EN TIEMPO REAL
  * ============================================================================
  */
 function updatePlayPauseIcon() {
@@ -2258,6 +2398,27 @@ function updateTimeDisplay() {
   const total = state.audioBuffer ? state.audioBuffer.duration : 0;
   const cur = getCurrentCursorTime();
   dom.timeDisplay.textContent = `${formatTime(cur)} / ${formatTime(total)}`;
+
+  // Actualizar marcador de decibelios en la posición actual del cursor
+  if (!state.audioBuffer) {
+    dom.cursorDbDisplay.textContent = "-∞ dB";
+    dom.cursorDbDisplay.classList.remove("silent");
+    return;
+  }
+
+  const db = getDbAtTime(cur);
+  const thresholdDb = parseFloat(dom.silenceThreshold.value);
+  if (!isFinite(db) || db <= -100) {
+    dom.cursorDbDisplay.textContent = "-∞ dB";
+    dom.cursorDbDisplay.classList.add("silent");
+  } else {
+    dom.cursorDbDisplay.textContent = `${db.toFixed(1)} dB`;
+    if (db < thresholdDb) {
+      dom.cursorDbDisplay.classList.add("silent");
+    } else {
+      dom.cursorDbDisplay.classList.remove("silent");
+    }
+  }
 }
 
 /**
@@ -2331,7 +2492,6 @@ function renderClipsList() {
     row.querySelector(".btn-focus-wave").onclick = () => {
       state.selectedClipId = clip.id;
       if (state.focusedClipId === clip.id) {
-        // Si ya estaba enfocado, restaurar vista general 1x
         state.focusedClipId = null;
         state.zoom = 1;
         state.viewStart = 0;
@@ -2587,11 +2747,9 @@ function closeDropdownMenu() {
 }
 
 function setupEventListeners() {
-  // Título abre Ayuda e información
   dom.brandHelpTrigger.onclick = openHelpModal;
   dom.btnCloseHelpModal.onclick = () => dom.helpModal.classList.remove("open");
 
-  // Menú desplegable principal
   dom.btnMainMenu.onclick = (e) => {
     e.stopPropagation();
     const isOpen = dom.mainDropdown.classList.toggle("open");
@@ -2681,7 +2839,6 @@ function setupEventListeners() {
     if (file) loadAudioFile(file, file.name);
   });
 
-  // Controles de reproducción (iconos)
   dom.btnPlayPause.onclick = () => {
     if (!state.audioBuffer) return;
     if (state.isPlaying) {
@@ -2738,7 +2895,6 @@ function setupEventListeners() {
     drawWaveform();
   };
 
-  // Barra de velocidad 0.25x a 16x
   dom.speedSlider.oninput = (e) => {
     const speed = sliderToSpeed(parseFloat(e.target.value));
     setPlaybackSpeed(speed);
@@ -2749,7 +2905,6 @@ function setupEventListeners() {
     setPlaybackSpeed(1.0);
   };
 
-  // Panel desplegable de detección automática
   dom.detectorToggle.onclick = () => {
     const isOpen = dom.detectorBody.classList.toggle("open");
     dom.detectorChevron.textContent = isOpen ? "▲" : "▼";
@@ -2757,6 +2912,7 @@ function setupEventListeners() {
 
   dom.silenceThreshold.oninput = (e) => {
     dom.valThreshold.textContent = `${e.target.value} dB`;
+    updateTimeDisplay();
     saveSettingsToLocalStorage();
   };
   dom.minSilenceDuration.oninput = (e) => {
@@ -2764,13 +2920,14 @@ function setupEventListeners() {
     saveSettingsToLocalStorage();
   };
   dom.minTrackDuration.oninput = (e) => {
-    dom.valMinTrack.textContent = `${e.target.value} s`;
+    dom.valMinTrack.textContent = formatMinSec(parseFloat(e.target.value));
     saveSettingsToLocalStorage();
   };
   dom.trackPadding.oninput = (e) => {
     dom.valPadding.textContent = `${e.target.value} s`;
     saveSettingsToLocalStorage();
   };
+  dom.detectDrumsticks.onchange = saveSettingsToLocalStorage;
   dom.mp3Bitrate.onchange = saveSettingsToLocalStorage;
 
   dom.btnDetectSilences.onclick = detectSilencesAndSplit;
@@ -2800,7 +2957,6 @@ function setupEventListeners() {
     e.target.value = "";
   };
 
-  // Instalación PWA
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     state.deferredInstallPrompt = e;
