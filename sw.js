@@ -1,4 +1,4 @@
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const CACHE_NAME = 'songsplitr-v' + APP_VERSION;
 
 const CORE_ASSETS = [
@@ -9,7 +9,8 @@ const CORE_ASSETS = [
 const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
-  './icon-maskable-512.png'
+  './icon-maskable-512.png',
+  'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -105,7 +106,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.origin === self.location.origin) {
+  const isCdnMp3Lib =
+    url.hostname === 'cdn.jsdelivr.net' ||
+    url.hostname === 'unpkg.com';
+
+  if (url.origin === self.location.origin || isCdnMp3Lib) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(req, { ignoreSearch: true });
