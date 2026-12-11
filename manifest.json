@@ -1,7 +1,7 @@
 {
   "name": "SongSplitr",
   "short_name": "SongSplitr",
-  "description": "Editor visual de audio, detección automática de silencios y baquetas, y exportación de pistas a MP3 100% offline.",
+  "description": "Editor visual de audio, detección automática de canciones y exportación de pistas a MP3 100% offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

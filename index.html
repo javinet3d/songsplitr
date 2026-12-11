@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1115" />
-  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de silencios y baquetas, y exportación a MP3 offline." />
+  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de canciones y exportación a MP3 offline." />
   <title>SongSplitr — Cortador y Divisor de Canciones Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='11' y='24' width='4' height='16' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='4' height='32' rx='2' fill='%23fff'/%3E%3Crect x='25' y='20' width='4' height='24' rx='2' fill='%23fff'/%3E%3Crect x='35' y='14' width='4' height='36' rx='2' fill='%237dd3fc'/%3E%3Crect x='42' y='21' width='4' height='22' rx='2' fill='%237dd3fc'/%3E%3Crect x='49' y='25' width='4' height='14' rx='2' fill='%237dd3fc'/%3E%3Crect x='31' y='10' width='2.5' height='44' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -67,15 +67,8 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      cursor: pointer;
       min-width: 0;
-      padding: 3px 6px;
-      border-radius: 8px;
-      transition: background 0.15s ease;
-    }
-
-    .brand:hover {
-      background: var(--bg-hover);
+      padding: 2px 4px;
     }
 
     .brand-icon {
@@ -94,24 +87,12 @@
     }
 
     .brand h1 {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .brand h1 small {
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: #60a5fa;
-      background: rgba(59, 130, 246, 0.15);
-      padding: 1px 6px;
-      border-radius: 999px;
     }
 
     .brand span {
@@ -170,20 +151,32 @@
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      min-width: 225px;
+      width: 285px;
+      max-width: calc(100vw - 24px);
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-      padding: 6px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
+      padding: 7px;
       display: none;
       flex-direction: column;
       gap: 4px;
       z-index: 60;
+      max-height: 84vh;
+      overflow-y: auto;
     }
 
     .dropdown-menu.open {
       display: flex;
+    }
+
+    .dropdown-section-title {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 4px 10px 2px;
     }
 
     .dropdown-item {
@@ -191,9 +184,9 @@
       background: transparent;
       border: none;
       color: var(--text-main);
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 7px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -203,7 +196,7 @@
       gap: 8px;
     }
 
-    .dropdown-item:hover {
+    .dropdown-item:hover:not(:disabled) {
       background: var(--bg-hover);
     }
 
@@ -215,14 +208,48 @@
     .dropdown-divider {
       height: 1px;
       background: var(--border);
-      margin: 3px 4px;
+      margin: 4px 4px;
+    }
+
+    /* Bloque de Proyecto Actual dentro del Menú */
+    .menu-project-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 2px 2px;
+    }
+
+    .menu-project-box input[type="text"] {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .menu-project-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .menu-project-grid button {
+      padding: 6px 4px;
+      font-size: 0.75rem;
     }
 
     .font-size-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 11px;
+      padding: 5px 10px;
       font-size: 0.82rem;
       color: var(--text-muted);
       gap: 8px;
@@ -302,16 +329,38 @@
     }
 
     button.icon-only {
-      width: 36px;
-      height: 36px;
+      width: 35px;
+      height: 35px;
       padding: 0;
       border-radius: 8px;
+      position: relative;
     }
 
     button.icon-only svg {
       width: 17px;
       height: 17px;
       fill: currentColor;
+    }
+
+    .undo-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      display: none;
+      place-items: center;
+      border: 1px solid var(--bg-panel);
+    }
+
+    .undo-badge.visible {
+      display: grid;
     }
 
     /* Main Container */
@@ -404,28 +453,6 @@
       gap: 6px;
     }
 
-    .project-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .project-meta input[type="text"] {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      flex: 1;
-      min-width: 150px;
-      max-width: 300px;
-    }
-
     .badge {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -449,16 +476,16 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .time-display {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: var(--wave-bg);
       border: 1px solid var(--border);
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #38bdf8;
     }
 
@@ -466,12 +493,12 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: var(--wave-bg);
       border: 1px solid var(--border);
-      padding: 6px 9px;
+      padding: 6px 8px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #10b981;
-      min-width: 78px;
+      min-width: 74px;
       text-align: center;
       transition: color 0.1s ease, border-color 0.1s ease;
     }
@@ -494,7 +521,7 @@
     }
 
     .speed-control input[type="range"] {
-      width: 95px;
+      width: 90px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -569,9 +596,41 @@
       display: flex;
     }
 
+    .detector-top-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .control-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-box label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .control-box select, .control-box input[type="text"] {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.81rem;
+      width: 100%;
+    }
+
     .detector-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
       align-items: end;
     }
@@ -593,35 +652,6 @@
       width: 100%;
       accent-color: var(--accent);
       height: 18px;
-    }
-
-    .drumstick-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-    }
-
-    .drumstick-row label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .drumstick-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-      cursor: pointer;
     }
 
     /* Lista de Canciones Compacta */
@@ -873,7 +903,7 @@
 <body>
 
 <header>
-  <div class="brand" id="brandHelpTrigger" title="Pulsa para ver Ayuda, instrucciones y versión">
+  <div class="brand">
     <div class="brand-icon">
       <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
         <rect x="8" y="22" width="5" height="20" rx="2.5" fill="#fff"/>
@@ -885,7 +915,7 @@
       </svg>
     </div>
     <div class="brand-text">
-      <h1>SongSplitr <small>Ayuda</small></h1>
+      <h1>SongSplitr</h1>
       <span>Cortador visual y automático de pistas MP3</span>
     </div>
   </div>
@@ -895,8 +925,20 @@
     <button id="btnMainMenu" class="menu-btn" aria-haspopup="true" aria-expanded="false">☰ Menú</button>
     <div id="mainDropdown" class="dropdown-menu" role="menu">
       <button type="button" class="dropdown-item" id="menuOpenAudio"><span>📂 Abrir audio</span></button>
-      <button type="button" class="dropdown-item" id="menuOpenProjects"><span>🗂️ Proyectos</span></button>
+      <button type="button" class="dropdown-item" id="menuOpenProjects"><span>🗂️ Mis proyectos</span></button>
       <button type="button" class="dropdown-item highlight" id="menuInstallApp" style="display:none;"><span>📲 Instalar App</span></button>
+
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-section-title">📁 Proyecto actual</div>
+      <div class="menu-project-box" onclick="event.stopPropagation()">
+        <input type="text" id="projectName" placeholder="Nombre del proyecto" />
+        <div class="menu-project-grid">
+          <button type="button" id="btnSaveProject" class="success" title="Guardar en este dispositivo">💾 Guardar</button>
+          <button type="button" id="btnExportJson" title="Exportar definición JSON">📤 Exportar</button>
+          <button type="button" id="btnImportJson" title="Importar definición JSON">📥 Importar</button>
+        </div>
+      </div>
+
       <div class="dropdown-divider"></div>
       <div class="font-size-row">
         <span>🔤 Tamaño texto</span>
@@ -906,6 +948,9 @@
           <button type="button" id="btnFontUp" title="Aumentar tamaño de texto">A+</button>
         </div>
       </div>
+
+      <div class="dropdown-divider"></div>
+      <button type="button" class="dropdown-item" id="menuOpenHelp"><span>❓ Ayuda e instrucciones</span></button>
     </div>
     <input type="file" id="fileInputAudio" accept="audio/*" hidden />
     <input type="file" id="fileInputJson" accept=".json,application/json" hidden />
@@ -934,22 +979,6 @@
   <!-- Área de trabajo principal -->
   <div id="workspace" class="workspace">
 
-    <!-- Barra de Proyecto -->
-    <div class="panel">
-      <div class="panel-header">
-        <div class="project-meta">
-          <span class="panel-title">Proyecto:</span>
-          <input type="text" id="projectName" placeholder="Nombre del proyecto" />
-          <span class="badge" id="audioInfoBadge">Sin audio</span>
-        </div>
-        <div class="toolbar-group">
-          <button id="btnSaveProject" class="success" title="Guardar proyecto en este dispositivo">💾 Guardar</button>
-          <button id="btnExportJson" title="Exportar copia de seguridad JSON">📤 .json</button>
-          <button id="btnImportJson" title="Importar copia JSON">📥 .json</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Visor de Forma de Onda -->
     <div class="panel" id="waveformPanel">
       <div class="toolbar">
@@ -971,12 +1000,17 @@
           <button id="btnSplitAtCursor" class="icon-only" title="Dividir corte en la posición del cursor" aria-label="Dividir en cursor">
             <svg viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z"/></svg>
           </button>
+          <!-- Deshacer hasta 10 pasos (solo icono + contador) -->
+          <button id="btnUndo" class="icon-only" disabled title="Deshacer última edición de cortes (Ctrl+Z, hasta 10 pasos)" aria-label="Deshacer">
+            <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+            <span class="undo-badge" id="undoBadge">0</span>
+          </button>
           <!-- Reset Zoom (solo icono) -->
           <button id="btnResetZoom" class="icon-only" title="Ver onda completa (Zoom 1x)" aria-label="Restablecer zoom">
             <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
           </button>
+
           <div class="time-display" id="timeDisplay">00:00.00 / 00:00.00</div>
-          <!-- Marcador de dB en la posición del cursor -->
           <div class="db-meter" id="cursorDbDisplay" title="Nivel de volumen (dB) en el punto del cursor rojo">-∞ dB</div>
         </div>
 
@@ -996,7 +1030,7 @@
       </div>
     </div>
 
-    <!-- Detección Automática de Silencios (Compacta y Ocultable) -->
+    <!-- Detección Automática Compacta y Ocultable -->
     <div class="panel detector-panel">
       <div class="detector-toggle-header" id="detectorToggle">
         <div class="panel-title">⚡ Detección Automática <span id="detectorChevron" style="font-size:0.75rem;">▼</span></div>
@@ -1006,17 +1040,31 @@
         </div>
       </div>
       <div class="detector-body" id="detectorBody">
+        <div class="detector-top-row">
+          <div class="control-box">
+            <label for="detectionMode">Modo de detección</label>
+            <select id="detectionMode">
+              <option value="silence">Por pausas de silencio (entre temas)</option>
+              <option value="sound">Por actividad sonora (sonido &gt; dB → silencio)</option>
+            </select>
+          </div>
+          <div class="control-box">
+            <label for="trackPrefixInput">Prefijo para nombres generados (opcional)</label>
+            <input type="text" id="trackPrefixInput" placeholder="Ej. Ensayo - , Pista , Tema_" />
+          </div>
+        </div>
+
         <div class="detector-grid">
           <div class="field">
-            <label><span>Umbral silencio</span><strong id="valThreshold">-38 dB</strong></label>
+            <label><span id="lblThreshold">Umbral silencio</span><strong id="valThreshold">-38 dB</strong></label>
             <input type="range" id="silenceThreshold" min="-65" max="-15" step="1" value="-38" />
           </div>
-          <div class="field">
+          <div class="field" id="fieldMinSilence">
             <label><span>Silencio mínimo</span><strong id="valMinSilence">1.5 s</strong></label>
             <input type="range" id="minSilenceDuration" min="0.3" max="8" step="0.1" value="1.5" />
           </div>
           <div class="field">
-            <label><span>Canción mínima</span><strong id="valMinTrack">00:30</strong></label>
+            <label><span id="lblMinTrack">Canción mínima</span><strong id="valMinTrack">00:30</strong></label>
             <input type="range" id="minTrackDuration" min="1" max="120" step="1" value="30" />
           </div>
           <div class="field">
@@ -1024,20 +1072,13 @@
             <input type="range" id="trackPadding" min="0" max="5" step="0.05" value="0.25" />
           </div>
         </div>
-        <div class="drumstick-row">
-          <label for="detectDrumsticks">
-            <input type="checkbox" id="detectDrumsticks" checked />
-            <span>🥁 Detectar cuenta de baquetas (1-2-3-4) al inicio de cada canción</span>
-          </label>
-          <span style="font-size:0.73rem; color:var(--text-muted);">Analiza golpes secos previos al arranque</span>
-        </div>
       </div>
     </div>
 
     <!-- Lista Compacta de Canciones / Cortes -->
     <div class="panel">
       <div class="panel-header">
-        <div class="panel-title">🎵 Canciones (<span id="clipCount">0</span>)</div>
+        <div class="panel-title">🎵 Canciones (<span id="clipCount">0</span>) <span class="badge" id="audioInfoBadge" style="text-transform:none; font-weight:500;">Sin audio</span></div>
         <div class="toolbar-group">
           <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 5px 8px; border-radius: 7px; font-size: 0.78rem;">
             <option value="128">128k</option>
@@ -1083,22 +1124,24 @@
       </p>
 
       <div class="help-section">
-        <h4>1. Opciones de Detección Automática</h4>
+        <h4>1. Modos y Opciones de Detección Automática</h4>
         <ul>
-          <li><strong>Umbral de silencio (dB):</strong> Nivel de volumen por debajo del cual el sistema considera que hay silencio. Sitúa el cursor rojo en una pausa entre canciones y mira el indicador de <strong>dB</strong> junto al reloj para elegir el valor ideal.</li>
-          <li><strong>Silencio mínimo (seg):</strong> Tiempo seguido que el audio debe permanecer en silencio para separar una canción de la siguiente (evita cortar pausas dramáticas dentro de un mismo tema).</li>
-          <li><strong>Canción mínima (hasta 2:00):</strong> Duración mínima que debe tener un bloque para considerarse una canción válida y descartar ruidos cortos o pruebas de sonido.</li>
-          <li><strong>Margen / Padding (hasta 5.0 s):</strong> Tiempo extra de aire que se añade antes del inicio y después del final de cada canción para no cortar ataques iniciales ni colas de reverberación.</li>
-          <li><strong>🥁 Detectar cuenta de baquetas:</strong> Busca golpes secos y breves (clics de baquetas de batería) justo antes de que empiece la música e incluye esa cuenta atrás dentro del corte de la canción.</li>
+          <li><strong>Modo 1 — Por pausas de silencio:</strong> Divide el audio cada vez que detecta una pausa por debajo del umbral durante al menos el tiempo de <em>Silencio mínimo</em>.</li>
+          <li><strong>Modo 2 — Por actividad sonora:</strong> Detecta el inicio cuando el sonido supera el <em>Umbral (dB)</em> de forma sostenida durante la <em>Duración mínima de canción</em>, y marca el final en cuanto vuelve a caer por debajo del umbral de silencio.</li>
+          <li><strong>Umbral (dB):</strong> Nivel de corte en decibelios. Sitúa el cursor rojo en una pausa y consulta el indicador de <strong>dB</strong> junto al reloj para elegir el valor exacto.</li>
+          <li><strong>Canción mínima (hasta 2:00):</strong> Duración mínima exigida para considerar válido un bloque de audio.</li>
+          <li><strong>Margen / Padding (hasta 5.0 s):</strong> Tiempo extra de silencio que se añade antes del inicio y después del final de cada canción para no cortar ataques ni colas de sonido.</li>
+          <li><strong>Prefijo parametrizable:</strong> Texto opcional que se antepone automáticamente al nombre de todas las canciones generadas (ej. <code>Ensayo 1 - Canción 01</code>).</li>
         </ul>
       </div>
 
       <div class="help-section">
-        <h4>2. Gestos en la forma de onda y controles</h4>
+        <h4>2. Gestos en la forma de onda y edición</h4>
         <ul>
-          <li><strong>Clic / toque corto:</strong> Mueve el cursor rojo de reproducción a ese punto y muestra su nivel en <strong>dB</strong>.</li>
+          <li><strong>Clic / toque corto:</strong> Desplaza el cursor rojo de reproducción a ese punto y muestra sus <strong>dB</strong>.</li>
           <li><strong>Pulsación prolongada (o clic derecho en PC):</strong> Crea una nueva marca/canción en esa posición.</li>
           <li><strong>Arrastrar borde izquierdo/derecho de un bloque:</strong> Ajusta el inicio o fin con precisión.</li>
+          <li><strong>Deshacer (↩️ hasta 10 pasos / Ctrl+Z):</strong> Revierte cualquier marca añadida, borrada, dividida o redimensionada por error.</li>
           <li><strong>Pinch con 2 dedos (o rueda del ratón en PC):</strong> Zoom continuo sin límite hacia dentro o fuera.</li>
           <li><strong>Desplazar 2 dedos (o arrastrar el fondo en PC):</strong> Desplaza horizontalmente la onda cuando hay zoom.</li>
           <li><strong>Botón 🎯 en cada canción:</strong> Hace zoom automático sobre esa canción y centra el visor de onda en ella.</li>
@@ -1106,14 +1149,14 @@
       </div>
 
       <div class="help-section">
-        <h4>3. Instalación como App (PWA)</h4>
+        <h4>3. Proyectos e Instalación como App (PWA)</h4>
         <ul>
-          <li>Abre <strong>☰ Menú → 📲 Instalar App</strong> (o usa <strong>⋮ → Instalar aplicación</strong> en Chrome).</li>
+          <li>En <strong>☰ Menú</strong> puedes gestionar el <strong>Proyecto actual</strong> (cambiar nombre, guardar localmente en el dispositivo, exportar o importar copias <code>.json</code>), ajustar el tamaño de texto o pulsar <strong>📲 Instalar App</strong>.</li>
         </ul>
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.2.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.3.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
@@ -1129,7 +1172,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
@@ -1414,9 +1457,11 @@ const ProjectDB = (() => {
 
 /**
  * ============================================================================
- * 3. ESTADO GLOBAL Y REFERENCIAS DOM
+ * 3. ESTADO GLOBAL Y PILA DE DESHACER (10 PASOS)
  * ============================================================================
  */
+const MAX_UNDO_STEPS = 10;
+
 const state = {
   projectId: null,
   projectName: "",
@@ -1425,6 +1470,7 @@ const state = {
   audioBuffer: null,
   peaks: null,
   clips: [],
+  undoStack: [], // Hasta 10 instantáneas de state.clips
   selectedClipId: null,
   focusedClipId: null,
   zoom: 1,
@@ -1447,13 +1493,13 @@ const CLIP_COLORS = [
 ];
 
 const dom = {
-  brandHelpTrigger: document.getElementById("brandHelpTrigger"),
   netStatusBadge: document.getElementById("netStatusBadge"),
   btnMainMenu: document.getElementById("btnMainMenu"),
   mainDropdown: document.getElementById("mainDropdown"),
   menuOpenAudio: document.getElementById("menuOpenAudio"),
   menuOpenProjects: document.getElementById("menuOpenProjects"),
   menuInstallApp: document.getElementById("menuInstallApp"),
+  menuOpenHelp: document.getElementById("menuOpenHelp"),
   btnFontDown: document.getElementById("btnFontDown"),
   btnFontUp: document.getElementById("btnFontUp"),
   fontScaleLabel: document.getElementById("fontScaleLabel"),
@@ -1476,6 +1522,8 @@ const dom = {
   btnStop: document.getElementById("btnStop"),
   btnPlaySelected: document.getElementById("btnPlaySelected"),
   btnSplitAtCursor: document.getElementById("btnSplitAtCursor"),
+  btnUndo: document.getElementById("btnUndo"),
+  undoBadge: document.getElementById("undoBadge"),
   btnResetZoom: document.getElementById("btnResetZoom"),
   timeDisplay: document.getElementById("timeDisplay"),
   cursorDbDisplay: document.getElementById("cursorDbDisplay"),
@@ -1487,11 +1535,15 @@ const dom = {
   detectorToggle: document.getElementById("detectorToggle"),
   detectorChevron: document.getElementById("detectorChevron"),
   detectorBody: document.getElementById("detectorBody"),
+  detectionMode: document.getElementById("detectionMode"),
+  trackPrefixInput: document.getElementById("trackPrefixInput"),
+  fieldMinSilence: document.getElementById("fieldMinSilence"),
+  lblThreshold: document.getElementById("lblThreshold"),
+  lblMinTrack: document.getElementById("lblMinTrack"),
   silenceThreshold: document.getElementById("silenceThreshold"),
   minSilenceDuration: document.getElementById("minSilenceDuration"),
   minTrackDuration: document.getElementById("minTrackDuration"),
   trackPadding: document.getElementById("trackPadding"),
-  detectDrumsticks: document.getElementById("detectDrumsticks"),
   valThreshold: document.getElementById("valThreshold"),
   valMinSilence: document.getElementById("valMinSilence"),
   valMinTrack: document.getElementById("valMinTrack"),
@@ -1516,7 +1568,42 @@ const dom = {
   toast: document.getElementById("toast")
 };
 
-function showToast(msg, duration = 3000) {
+function pushUndoSnapshot() {
+  const snapshot = JSON.parse(JSON.stringify(state.clips));
+  state.undoStack.push(snapshot);
+  if (state.undoStack.length > MAX_UNDO_STEPS) {
+    state.undoStack.shift();
+  }
+  updateUndoUI();
+}
+
+function performUndo() {
+  if (state.undoStack.length === 0) return;
+  state.clips = state.undoStack.pop();
+  if (state.selectedClipId && !state.clips.some(c => c.id === state.selectedClipId)) {
+    state.selectedClipId = state.clips[0]?.id || null;
+  }
+  if (state.focusedClipId && !state.clips.some(c => c.id === state.focusedClipId)) {
+    state.focusedClipId = null;
+  }
+  updateUndoUI();
+  renderClipsList();
+  drawWaveform();
+  showToast(`↩️ Deshecho (${state.undoStack.length} restantes)`);
+}
+
+function updateUndoUI() {
+  const count = state.undoStack.length;
+  dom.btnUndo.disabled = count === 0;
+  dom.undoBadge.textContent = String(count);
+  if (count > 0) {
+    dom.undoBadge.classList.add("visible");
+  } else {
+    dom.undoBadge.classList.remove("visible");
+  }
+}
+
+function showToast(msg, duration = 2800) {
   dom.toast.textContent = msg;
   dom.toast.classList.add("show");
   clearTimeout(dom.toast._timer);
@@ -1543,6 +1630,12 @@ function sanitizeFilename(name) {
   return (name || "corte").replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim() || "corte";
 }
 
+function buildTrackName(index1Based) {
+  const prefix = dom.trackPrefixInput.value || "";
+  const numStr = String(index1Based).padStart(2, "0");
+  return prefix ? `${prefix}Canción ${numStr}` : `Canción ${numStr}`;
+}
+
 function getCurrentCursorTime() {
   if (!state.audioBuffer) return 0;
   if (!state.isPlaying) return state.playStartOffset;
@@ -1550,7 +1643,6 @@ function getCurrentCursorTime() {
   return Math.min(state.audioBuffer.duration, state.playStartOffset + elapsed);
 }
 
-/* Calcular dB RMS en una ventana de 40 ms alrededor de `sec` */
 function getDbAtTime(sec) {
   if (!state.audioBuffer) return -Infinity;
   const sr = state.audioBuffer.sampleRate;
@@ -1581,14 +1673,28 @@ function applyUiScale(scale) {
   saveSettingsToLocalStorage();
 }
 
+function updateDetectionModeUI() {
+  const mode = dom.detectionMode.value;
+  if (mode === "sound") {
+    dom.fieldMinSilence.style.display = "none";
+    dom.lblThreshold.textContent = "Umbral sonido / silencio";
+    dom.lblMinTrack.textContent = "Duración mínima sonido";
+  } else {
+    dom.fieldMinSilence.style.display = "flex";
+    dom.lblThreshold.textContent = "Umbral silencio";
+    dom.lblMinTrack.textContent = "Canción mínima";
+  }
+}
+
 function saveSettingsToLocalStorage() {
   try {
     const settings = {
+      detectionMode: dom.detectionMode.value,
+      trackPrefix: dom.trackPrefixInput.value,
       threshold: dom.silenceThreshold.value,
       minSilence: dom.minSilenceDuration.value,
       minTrack: dom.minTrackDuration.value,
       padding: dom.trackPadding.value,
-      detectDrumsticks: dom.detectDrumsticks.checked,
       bitrate: dom.mp3Bitrate.value,
       uiScale: state.uiScale
     };
@@ -1601,6 +1707,12 @@ function loadSettingsFromLocalStorage() {
     const raw = localStorage.getItem("songsplitr_settings");
     if (!raw) return;
     const s = JSON.parse(raw);
+    if (s.detectionMode) {
+      dom.detectionMode.value = s.detectionMode;
+    }
+    if (typeof s.trackPrefix === "string") {
+      dom.trackPrefixInput.value = s.trackPrefix;
+    }
     if (s.threshold) {
       dom.silenceThreshold.value = s.threshold;
       dom.valThreshold.textContent = `${s.threshold} dB`;
@@ -1617,15 +1729,13 @@ function loadSettingsFromLocalStorage() {
       dom.trackPadding.value = s.padding;
       dom.valPadding.textContent = `${s.padding} s`;
     }
-    if (typeof s.detectDrumsticks === "boolean") {
-      dom.detectDrumsticks.checked = s.detectDrumsticks;
-    }
     if (s.bitrate) {
       dom.mp3Bitrate.value = s.bitrate;
     }
     if (s.uiScale) {
       applyUiScale(parseFloat(s.uiScale));
     }
+    updateDetectionModeUI();
   } catch (_) {}
 }
 
@@ -1690,6 +1800,8 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     state.zoom = 1;
     state.viewStart = 0;
     state.focusedClipId = null;
+    state.undoStack = [];
+    updateUndoUI();
 
     computeWaveformPeaks(audioBuffer);
 
@@ -1742,98 +1854,28 @@ function computeWaveformPeaks(audioBuffer) {
 
 /**
  * ============================================================================
- * 5. DETECCIÓN AUTOMÁTICA DE SILENCIOS Y CUENTA DE BAQUETAS
+ * 5. DETECCIÓN AUTOMÁTICA DE CANCIONES (2 MODOS)
  * ============================================================================
  */
-function findDrumstickCountInStart(data, sr, songStartSec, earliestSearchSec, thresholdLinear) {
-  // Analiza los últimos hasta 4.5 segundos previos al inicio de la canción en ventanas de 25ms
-  const lookbackStart = Math.max(earliestSearchSec, songStartSec - 4.5);
-  if (songStartSec - lookbackStart < 0.6) return songStartSec;
-
-  const winSec = 0.025;
-  const winSamples = Math.floor(sr * winSec);
-  const startWin = Math.floor(lookbackStart / winSec);
-  const endWin = Math.floor(songStartSec / winSec);
-  if (endWin - startWin < 12) return songStartSec;
-
-  // Calcular envolvente RMS por ventana de 25 ms
-  const env = [];
-  for (let w = startWin; w < endWin; w++) {
-    const off = w * winSamples;
-    let sumSq = 0;
-    let cnt = 0;
-    for (let i = 0; i < winSamples && (off + i) < data.length; i += 2) {
-      const s = data[off + i];
-      sumSq += s * s;
-      cnt++;
-    }
-    env.push(cnt > 0 ? Math.sqrt(sumSq / cnt) : 0);
-  }
-
-  // Detectar transitorios breves e impulsivos (golpes de baqueta: 1 a 5 ventanas de 25ms = 25-125ms)
-  // con amplitud destacada respecto al ruido de fondo pero separados por pausas
-  const minHitAmp = Math.max(thresholdLinear * 0.55, 0.008);
-  const hits = [];
-  let runStart = null;
-
-  for (let i = 0; i < env.length; i++) {
-    const prev = i > 0 ? env[i - 1] : 0;
-    const isPeak = env[i] >= minHitAmp;
-    if (isPeak) {
-      if (runStart === null) runStart = i;
-    } else {
-      if (runStart !== null) {
-        const durWins = i - runStart;
-        // Un golpe de baqueta es seco y corto (<= 150ms = 6 ventanas)
-        if (durWins >= 1 && durWins <= 6) {
-          const hitTime = (startWin + runStart) * winSec;
-          hits.push(hitTime);
-        }
-        runStart = null;
-      }
-    }
-  }
-
-  if (hits.length < 2) return songStartSec;
-
-  // Filtrar golpes que tengan separación rítmica típica de cuenta atrás (entre 0.25s y 1.3s)
-  // Empezar desde el último golpe hacia atrás
-  const validChain = [hits[hits.length - 1]];
-  for (let i = hits.length - 2; i >= 0; i--) {
-    const gap = validChain[0] - hits[i];
-    if (gap >= 0.22 && gap <= 1.35) {
-      validChain.unshift(hits[i]);
-    } else if (gap > 1.35) {
-      break;
-    }
-  }
-
-  // Si hay al menos 2 golpes rítmicos previos al arranque de la canción (ej. "1-2-3-4" o "3-4"),
-  // adelantar el inicio del corte justo antes del primer golpe de baqueta
-  if (validChain.length >= 2 && (songStartSec - validChain[validChain.length - 1]) <= 1.4) {
-    return Math.max(earliestSearchSec, validChain[0] - 0.08);
-  }
-
-  return songStartSec;
-}
-
-function detectSilencesAndSplit() {
+function detectSongsAuto() {
   if (!state.audioBuffer) return;
 
+  const mode = dom.detectionMode.value;
   const thresholdDb = parseFloat(dom.silenceThreshold.value);
   const minSilenceSec = parseFloat(dom.minSilenceDuration.value);
   const minTrackSec = parseFloat(dom.minTrackDuration.value);
   const paddingSec = parseFloat(dom.trackPadding.value);
-  const useDrumsticks = dom.detectDrumsticks.checked;
 
   const thresholdLinear = Math.pow(10, thresholdDb / 20);
   const sr = state.audioBuffer.sampleRate;
   const data = state.audioBuffer.getChannelData(0);
   const duration = state.audioBuffer.duration;
 
-  const windowSize = Math.floor(sr * 0.02);
+  // Analizar envolvente RMS en ventanas de 20 ms
+  const winSec = 0.02;
+  const windowSize = Math.floor(sr * winSec);
   const totalWindows = Math.floor(data.length / windowSize);
-  const isSilent = new Uint8Array(totalWindows);
+  const isAboveThreshold = new Uint8Array(totalWindows);
 
   for (let w = 0; w < totalWindows; w++) {
     const offset = w * windowSize;
@@ -1843,63 +1885,83 @@ function detectSilencesAndSplit() {
       sumSq += s * s;
     }
     const rms = Math.sqrt(sumSq / (windowSize / 2));
-    isSilent[w] = rms < thresholdLinear ? 1 : 0;
-  }
-
-  const minSilentWindows = Math.ceil(minSilenceSec / 0.02);
-  const silences = [];
-  let silentStart = null;
-
-  for (let w = 0; w < totalWindows; w++) {
-    if (isSilent[w]) {
-      if (silentStart === null) silentStart = w;
-    } else {
-      if (silentStart !== null) {
-        const len = w - silentStart;
-        if (len >= minSilentWindows) {
-          silences.push({ start: silentStart * 0.02, end: w * 0.02 });
-        }
-        silentStart = null;
-      }
-    }
-  }
-  if (silentStart !== null && (totalWindows - silentStart) >= minSilentWindows) {
-    silences.push({ start: silentStart * 0.02, end: duration });
+    isAboveThreshold[w] = rms >= thresholdLinear ? 1 : 0;
   }
 
   const detectedClips = [];
-  let cursor = 0;
-  let drumstickHitsDetected = 0;
 
-  for (let i = 0; i <= silences.length; i++) {
-    const segStart = cursor;
-    const segEnd = i < silences.length ? silences[i].start : duration;
-
-    if ((segEnd - segStart) >= minTrackSec) {
-      let effectiveStart = segStart;
-      if (useDrumsticks) {
-        const prevLimit = detectedClips.length > 0 ? detectedClips[detectedClips.length - 1].end : 0;
-        const stickStart = findDrumstickCountInStart(data, sr, segStart, prevLimit, thresholdLinear);
-        if (stickStart < segStart - 0.15) {
-          effectiveStart = stickStart;
-          drumstickHitsDetected++;
+  if (mode === "sound") {
+    // MODO 2: Detectar regiones continuas de sonido por encima del umbral durante >= minTrackSec,
+    // terminando exactamente cuando cae por debajo del umbral (silencio).
+    let soundStart = null;
+    for (let w = 0; w <= totalWindows; w++) {
+      const active = w < totalWindows ? isAboveThreshold[w] === 1 : false;
+      if (active) {
+        if (soundStart === null) soundStart = w;
+      } else {
+        if (soundStart !== null) {
+          const startSec = soundStart * winSec;
+          const endSec = Math.min(duration, w * winSec);
+          if ((endSec - startSec) >= minTrackSec) {
+            const paddedStart = Math.max(0, startSec - paddingSec);
+            const paddedEnd = Math.min(duration, endSec + paddingSec);
+            const idx = detectedClips.length + 1;
+            detectedClips.push({
+              id: "clip_" + Date.now() + "_" + idx,
+              name: buildTrackName(idx),
+              start: Number(paddedStart.toFixed(2)),
+              end: Number(paddedEnd.toFixed(2)),
+              color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+            });
+          }
+          soundStart = null;
         }
       }
+    }
+  } else {
+    // MODO 1: Dividir por pausas de silencio que duren al menos minSilenceSec
+    const minSilentWindows = Math.ceil(minSilenceSec / winSec);
+    const silences = [];
+    let silentStart = null;
 
-      const paddedStart = Math.max(0, effectiveStart - paddingSec);
-      const paddedEnd = Math.min(duration, segEnd + paddingSec);
-      const idx = detectedClips.length + 1;
-      detectedClips.push({
-        id: "clip_" + Date.now() + "_" + idx,
-        name: `Canción ${String(idx).padStart(2, "0")}`,
-        start: Number(paddedStart.toFixed(2)),
-        end: Number(paddedEnd.toFixed(2)),
-        color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
-      });
+    for (let w = 0; w < totalWindows; w++) {
+      if (isAboveThreshold[w] === 0) {
+        if (silentStart === null) silentStart = w;
+      } else {
+        if (silentStart !== null) {
+          const len = w - silentStart;
+          if (len >= minSilentWindows) {
+            silences.push({ start: silentStart * winSec, end: w * winSec });
+          }
+          silentStart = null;
+        }
+      }
+    }
+    if (silentStart !== null && (totalWindows - silentStart) >= minSilentWindows) {
+      silences.push({ start: silentStart * winSec, end: duration });
     }
 
-    if (i < silences.length) {
-      cursor = silences[i].end;
+    let cursor = 0;
+    for (let i = 0; i <= silences.length; i++) {
+      const segStart = cursor;
+      const segEnd = i < silences.length ? silences[i].start : duration;
+
+      if ((segEnd - segStart) >= minTrackSec) {
+        const paddedStart = Math.max(0, segStart - paddingSec);
+        const paddedEnd = Math.min(duration, segEnd + paddingSec);
+        const idx = detectedClips.length + 1;
+        detectedClips.push({
+          id: "clip_" + Date.now() + "_" + idx,
+          name: buildTrackName(idx),
+          start: Number(paddedStart.toFixed(2)),
+          end: Number(paddedEnd.toFixed(2)),
+          color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+        });
+      }
+
+      if (i < silences.length) {
+        cursor = silences[i].end;
+      }
     }
   }
 
@@ -1908,14 +1970,13 @@ function detectSilencesAndSplit() {
     return;
   }
 
+  pushUndoSnapshot();
   state.clips = detectedClips;
   state.selectedClipId = detectedClips[0].id;
   state.focusedClipId = null;
   renderClipsList();
   drawWaveform();
-
-  const extraMsg = drumstickHitsDetected > 0 ? ` (${drumstickHitsDetected} con baquetas)` : "";
-  showToast(`✨ ${detectedClips.length} canciones detectadas${extraMsg}`);
+  showToast(`✨ ${detectedClips.length} canciones detectadas`);
 }
 
 /**
@@ -1989,6 +2050,8 @@ function focusWaveOnClip(clip) {
 
 function addClipAtTime(centerTime) {
   if (!state.audioBuffer) return;
+  pushUndoSnapshot();
+
   const dur = state.audioBuffer.duration;
   const visDur = getVisibleDuration();
   const defaultSpan = Math.min(15, Math.max(0.5, visDur * 0.25));
@@ -1998,7 +2061,7 @@ function addClipAtTime(centerTime) {
   const idx = state.clips.length + 1;
   const newClip = {
     id: "clip_" + Date.now(),
-    name: `Canción ${String(idx).padStart(2, "0")}`,
+    name: buildTrackName(idx),
     start,
     end,
     color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
@@ -2166,6 +2229,7 @@ dom.waveViewport.addEventListener("pointerdown", (e) => {
 
   for (const clip of state.clips) {
     if (Math.abs(clickTime - clip.start) <= edgeTolSec) {
+      pushUndoSnapshot();
       state.selectedClipId = clip.id;
       gesture = { type: "move-start", clipId: clip.id, moved: false };
       renderClipsList();
@@ -2173,6 +2237,7 @@ dom.waveViewport.addEventListener("pointerdown", (e) => {
       return;
     }
     if (Math.abs(clickTime - clip.end) <= edgeTolSec) {
+      pushUndoSnapshot();
       state.selectedClipId = clip.id;
       gesture = { type: "move-end", clipId: clip.id, moved: false };
       renderClipsList();
@@ -2399,7 +2464,6 @@ function updateTimeDisplay() {
   const cur = getCurrentCursorTime();
   dom.timeDisplay.textContent = `${formatTime(cur)} / ${formatTime(total)}`;
 
-  // Actualizar marcador de decibelios en la posición actual del cursor
   if (!state.audioBuffer) {
     dom.cursorDbDisplay.textContent = "-∞ dB";
     dom.cursorDbDisplay.classList.remove("silent");
@@ -2477,12 +2541,14 @@ function renderClipsList() {
       drawWaveform();
     });
     inputStart.addEventListener("change", (e) => {
+      pushUndoSnapshot();
       clip.start = Math.max(0, Math.min(clip.end - 0.05, parseFloat(e.target.value) || 0));
       sortClipsChronologically();
       renderClipsList();
       drawWaveform();
     });
     inputEnd.addEventListener("change", (e) => {
+      pushUndoSnapshot();
       clip.end = Math.min(state.audioBuffer.duration, Math.max(clip.start + 0.05, parseFloat(e.target.value) || 0));
       sortClipsChronologically();
       renderClipsList();
@@ -2514,6 +2580,7 @@ function renderClipsList() {
     row.querySelector(".btn-mp3").onclick = () => exportSingleClipMp3(clip, idx + 1);
 
     row.querySelector(".btn-del").onclick = () => {
+      pushUndoSnapshot();
       state.clips = state.clips.filter(c => c.id !== clip.id);
       if (state.selectedClipId === clip.id) state.selectedClipId = state.clips[0]?.id || null;
       if (state.focusedClipId === clip.id) state.focusedClipId = null;
@@ -2564,7 +2631,10 @@ async function exportAllClipsMp3() {
  * ============================================================================
  */
 function saveCurrentProject() {
-  if (!state.audioBuffer) return;
+  if (!state.audioBuffer) {
+    showToast("⚠️ Abre primero un archivo de audio");
+    return;
+  }
   state.projectName = dom.projectName.value.trim() || "Proyecto sin título";
   showToast("💾 Guardando proyecto...");
 
@@ -2654,7 +2724,10 @@ function openProjectsModal() {
 }
 
 function exportProjectDefinitionJson() {
-  if (!state.audioBuffer) return;
+  if (!state.audioBuffer) {
+    showToast("⚠️ Abre primero un archivo de audio");
+    return;
+  }
   const payload = {
     app: "SongSplitr",
     version: APP_VERSION,
@@ -2678,13 +2751,14 @@ async function importProjectDefinitionJson(file) {
     if (state.clips.length > 0) {
       const ok = confirm("¿Sobrescribir los cortes actuales con los del archivo importado?");
       if (!ok) return;
+      pushUndoSnapshot();
     }
 
     state.projectName = data.projectName || state.projectName;
     dom.projectName.value = state.projectName;
     state.clips = data.clips.map((c, idx) => ({
       id: c.id || ("clip_" + Date.now() + "_" + idx),
-      name: c.name || `Canción ${idx + 1}`,
+      name: c.name || buildTrackName(idx + 1),
       start: Number(c.start) || 0,
       end: Number(c.end) || 0,
       color: c.color || CLIP_COLORS[idx % CLIP_COLORS.length]
@@ -2747,7 +2821,10 @@ function closeDropdownMenu() {
 }
 
 function setupEventListeners() {
-  dom.brandHelpTrigger.onclick = openHelpModal;
+  dom.menuOpenHelp.onclick = () => {
+    closeDropdownMenu();
+    openHelpModal();
+  };
   dom.btnCloseHelpModal.onclick = () => dom.helpModal.classList.remove("open");
 
   dom.btnMainMenu.onclick = (e) => {
@@ -2867,6 +2944,7 @@ function setupEventListeners() {
       showToast("⚠️ Coloca el cursor rojo dentro de un corte para dividirlo");
       return;
     }
+    pushUndoSnapshot();
     const origEnd = target.end;
     target.end = cursor;
 
@@ -2884,6 +2962,8 @@ function setupEventListeners() {
     drawWaveform();
     showToast("✂️ Corte dividido");
   };
+
+  dom.btnUndo.onclick = performUndo;
 
   dom.btnResetZoom.onclick = () => {
     if (!state.audioBuffer) return;
@@ -2910,6 +2990,12 @@ function setupEventListeners() {
     dom.detectorChevron.textContent = isOpen ? "▲" : "▼";
   };
 
+  dom.detectionMode.onchange = () => {
+    updateDetectionModeUI();
+    saveSettingsToLocalStorage();
+  };
+  dom.trackPrefixInput.oninput = saveSettingsToLocalStorage;
+
   dom.silenceThreshold.oninput = (e) => {
     dom.valThreshold.textContent = `${e.target.value} dB`;
     updateTimeDisplay();
@@ -2927,12 +3013,12 @@ function setupEventListeners() {
     dom.valPadding.textContent = `${e.target.value} s`;
     saveSettingsToLocalStorage();
   };
-  dom.detectDrumsticks.onchange = saveSettingsToLocalStorage;
   dom.mp3Bitrate.onchange = saveSettingsToLocalStorage;
 
-  dom.btnDetectSilences.onclick = detectSilencesAndSplit;
+  dom.btnDetectSilences.onclick = detectSongsAuto;
 
   dom.btnClearClips.onclick = () => {
+    if (state.clips.length > 0) pushUndoSnapshot();
     state.clips = [];
     state.selectedClipId = null;
     state.focusedClipId = null;
@@ -2946,10 +3032,19 @@ function setupEventListeners() {
   };
 
   dom.btnExportAllMp3.onclick = exportAllClipsMp3;
-  dom.btnSaveProject.onclick = saveCurrentProject;
+  dom.btnSaveProject.onclick = () => {
+    closeDropdownMenu();
+    saveCurrentProject();
+  };
   dom.btnCloseProjectsModal.onclick = () => dom.projectsModal.classList.remove("open");
-  dom.btnExportJson.onclick = exportProjectDefinitionJson;
-  dom.btnImportJson.onclick = () => dom.fileInputJson.click();
+  dom.btnExportJson.onclick = () => {
+    closeDropdownMenu();
+    exportProjectDefinitionJson();
+  };
+  dom.btnImportJson.onclick = () => {
+    closeDropdownMenu();
+    dom.fileInputJson.click();
+  };
   dom.btnHomeImportJson.onclick = () => dom.fileInputJson.click();
   dom.fileInputJson.onchange = (e) => {
     const file = e.target.files?.[0];
@@ -2976,7 +3071,10 @@ function setupEventListeners() {
   window.addEventListener("offline", updateNetworkBadge);
 
   window.addEventListener("keydown", (e) => {
-    if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && document.activeElement.tagName !== "INPUT") {
+      e.preventDefault();
+      performUndo();
+    } else if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
       e.preventDefault();
       dom.btnPlayPause.click();
     }
@@ -2994,6 +3092,7 @@ function bootApp() {
   setupEventListeners();
   refreshHomeProjects();
   updateNetworkBadge();
+  updateUndoUI();
 
   if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
     dom.menuInstallApp.style.display = "none";
