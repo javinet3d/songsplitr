@@ -1,4 +1,4 @@
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const CACHE_NAME = 'songsplitr-v' + APP_VERSION;
 
 const CORE_ASSETS = [
@@ -16,16 +16,13 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    // Imprescindibles: si fallan, falla la instalación para preservar caché anterior
     for (const url of CORE_ASSETS) {
       await cache.add(new Request(url, { cache: 'reload' }));
     }
-    // Guardar copia como './' para navegación raíz
     const indexRes = await cache.match('./index.html');
     if (indexRes) {
       await cache.put('./', indexRes.clone());
     }
-    // Opcionales: no bloquean la instalación
     for (const url of OPTIONAL_ASSETS) {
       await cache.add(new Request(url, { cache: 'reload' })).catch(() => {});
     }
@@ -61,7 +58,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // No interceptar APIs ni bases de datos externas
   if (
     url.hostname.includes('firestore') ||
     url.hostname.includes('firebaseio.com') ||
@@ -71,7 +67,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navegación: offline-first estricto
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -80,7 +75,6 @@ self.addEventListener('fetch', (event) => {
         (await cache.match('./', { ignoreSearch: true })) ||
         (await cache.match('index.html', { ignoreSearch: true }));
 
-      // Actualizar en segundo plano sin bloquear
       event.waitUntil((async () => {
         try {
           const fresh = await fetch('./index.html', { cache: 'reload' });
@@ -111,7 +105,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Estáticos: cache-first con actualización en segundo plano
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

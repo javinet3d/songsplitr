@@ -24,7 +24,12 @@
       --amber: #f59e0b;
       --red: #ef4444;
       --wave-bg: #0b0d10;
-      --radius: 10px;
+      --radius: 9px;
+      --ui-scale: 1;
+    }
+
+    html {
+      font-size: calc(15px * var(--ui-scale));
     }
 
     * {
@@ -43,34 +48,40 @@
       overflow-x: hidden;
     }
 
-    /* Header adaptable sin desbordes */
+    /* Header compacto con menú desplegable */
     header {
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 8px 14px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       width: 100%;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       cursor: pointer;
       min-width: 0;
+      padding: 3px 6px;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .brand:hover {
+      background: var(--bg-hover);
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #1d4ed8, #0284c7);
       display: grid;
       place-items: center;
@@ -83,16 +94,28 @@
     }
 
     .brand h1 {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand h1 small {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.15);
+      padding: 1px 6px;
+      border-radius: 999px;
     }
 
     .brand span {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       display: block;
       white-space: nowrap;
@@ -100,26 +123,139 @@
       text-overflow: ellipsis;
     }
 
-    .header-actions {
+    .header-right {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
       align-items: center;
+      gap: 8px;
+      position: relative;
     }
 
+    .status-pill {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-pill.offline {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    /* Botón Menú y Dropdown */
+    .menu-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .menu-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 225px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 60;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dropdown-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .dropdown-item.highlight {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 3px 4px;
+    }
+
+    .font-size-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .font-size-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .font-size-controls button {
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Botones generales */
     button, .btn {
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 0.83rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
       user-select: none;
       white-space: nowrap;
     }
@@ -129,8 +265,12 @@
       border-color: #475569;
     }
 
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.42;
       cursor: not-allowed;
     }
 
@@ -154,12 +294,6 @@
       background: var(--green-hover);
     }
 
-    button.amber {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.5);
-      color: #fcd34d;
-    }
-
     button.danger {
       color: #fca5a5;
       border-color: rgba(239, 68, 68, 0.35);
@@ -169,20 +303,18 @@
       background: rgba(239, 68, 68, 0.15);
     }
 
-    .status-pill {
-      font-size: 0.72rem;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
-      font-weight: 600;
+    /* Botones solo icono en transporte */
+    button.icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
     }
 
-    .status-pill.offline {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
+    button.icon-only svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
     }
 
     /* Main Container */
@@ -191,10 +323,10 @@
       max-width: 1320px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     /* Dropzone */
@@ -202,7 +334,7 @@
       border: 2px dashed var(--border);
       background: var(--bg-panel);
       border-radius: var(--radius);
-      padding: 38px 20px;
+      padding: 34px 18px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -214,25 +346,24 @@
     }
 
     .dropzone h2 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       margin-bottom: 6px;
     }
 
     .dropzone p {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       margin-bottom: 14px;
     }
 
-    /* Quick recent projects on home */
     .recent-home {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: none;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .recent-home.visible {
@@ -243,7 +374,7 @@
     .workspace {
       display: none;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     .workspace.active {
@@ -254,7 +385,7 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 10px 12px;
     }
 
     .panel-header {
@@ -262,214 +393,316 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
     }
 
     .panel-title {
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .project-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
-      min-width: 200px;
+      min-width: 180px;
     }
 
     .project-meta input[type="text"] {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 7px 11px;
+      padding: 6px 10px;
       border-radius: 7px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       flex: 1;
-      min-width: 180px;
-      max-width: 340px;
+      min-width: 150px;
+      max-width: 300px;
     }
 
     .badge {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
-    /* Transport & Zoom Toolbar */
+    /* Transport & Speed Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .toolbar-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .time-display {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       background: var(--wave-bg);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 7px;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       color: #38bdf8;
     }
 
-    .slider-control {
+    .speed-control {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.8rem;
+      gap: 6px;
+      font-size: 0.78rem;
       color: var(--text-muted);
       background: var(--bg-card);
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
       border: 1px solid var(--border);
     }
 
-    .slider-control input[type="range"] {
-      width: 90px;
+    .speed-control input[type="range"] {
+      width: 95px;
       accent-color: var(--accent);
+      cursor: pointer;
     }
 
-    /* Waveform Container */
-    .wave-wrapper {
+    .speed-val {
+      font-family: ui-monospace, monospace;
+      color: #fbbf24;
+      font-weight: 700;
+      min-width: 42px;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    /* Waveform Viewport (gestos táctiles y ratón directos) */
+    .wave-viewport {
       position: relative;
       width: 100%;
-      overflow-x: auto;
+      height: 195px;
       background: var(--wave-bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      cursor: crosshair;
-      touch-action: pan-y;
+      overflow: hidden;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
     }
 
     canvas#waveCanvas {
       display: block;
-      height: 205px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .wave-zoom-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      background: rgba(15, 17, 21, 0.82);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      pointer-events: none;
+      font-family: ui-monospace, monospace;
     }
 
     .wave-hint {
-      font-size: 0.77rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
-      margin-top: 8px;
+      margin-top: 6px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 6px;
     }
 
-    /* Silence Detector Controls */
+    /* Panel Detección Automática Compacto y Ocultable */
+    .detector-panel {
+      padding: 8px 12px;
+    }
+
+    .detector-toggle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      gap: 8px;
+    }
+
+    .detector-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detector-body.open {
+      display: flex;
+    }
+
     .detector-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
       align-items: end;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 3px;
     }
 
     .field label {
-      font-size: 0.79rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
     }
 
-    .field input[type="range"], .field input[type="number"] {
+    .field input[type="range"] {
       width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 8px;
-      border-radius: 6px;
+      accent-color: var(--accent);
+      height: 18px;
     }
 
-    /* Clips / Songs List */
+    /* Lista de Canciones Compacta (1 línea por canción en desktop, ultra compacta en móvil) */
     .clips-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
+      margin-top: 10px;
     }
 
     .clip-item {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      display: grid;
-      grid-template-columns: 32px minmax(160px, 1.5fr) repeat(2, minmax(105px, 0.7fr)) 80px auto;
-      gap: 8px;
+      border-radius: 7px;
+      padding: 5px 8px;
+      display: flex;
       align-items: center;
-      transition: border-color 0.15s ease;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .clip-item.selected {
       border-color: var(--accent);
-      background: rgba(59, 130, 246, 0.08);
+      background: rgba(59, 130, 246, 0.11);
     }
 
     .clip-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: #fff;
+      flex-shrink: 0;
     }
 
-    .clip-item input[type="text"], .clip-item input[type="number"] {
+    .clip-name-input {
       background: var(--bg-app);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      width: 100%;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      flex: 1;
+      min-width: 90px;
+    }
+
+    .clip-times {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .clip-time-input {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 4px 5px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      width: 62px;
+      font-family: ui-monospace, monospace;
+      text-align: center;
     }
 
     .clip-duration {
       font-family: ui-monospace, monospace;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
+      width: 56px;
       text-align: right;
+      flex-shrink: 0;
     }
 
     .clip-actions {
       display: flex;
-      gap: 5px;
-      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .clip-actions button {
-      padding: 6px 8px;
-      font-size: 0.79rem;
+      padding: 4px 7px;
+      font-size: 0.76rem;
+      height: 27px;
+    }
+
+    .btn-focus-wave.active-focus {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    @media (max-width: 720px) {
+      .clip-item {
+        flex-wrap: wrap;
+        padding: 6px 8px;
+        gap: 5px;
+      }
+      .clip-name-input {
+        flex: 1 1 calc(100% - 32px);
+      }
+      .clip-times {
+        flex: 1;
+      }
+      .clip-duration {
+        width: auto;
+        margin-right: 4px;
+      }
+      .brand span {
+        display: none;
+      }
     }
 
     /* Modals */
@@ -500,7 +733,7 @@
     }
 
     .modal-header {
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
@@ -509,48 +742,48 @@
     }
 
     .modal-header h3 {
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .modal-body {
-      padding: 16px 18px;
+      padding: 14px 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      font-size: 0.88rem;
-      line-height: 1.5;
+      gap: 10px;
+      font-size: 0.86rem;
+      line-height: 1.48;
     }
 
     .saved-proj-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .help-section {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 12px;
+      padding: 10px 12px;
     }
 
     .help-section h4 {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: #60a5fa;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .help-section ul {
       padding-left: 18px;
       color: var(--text-muted);
-      font-size: 0.83rem;
+      font-size: 0.81rem;
     }
 
     .help-section li {
@@ -558,14 +791,14 @@
     }
 
     .help-footer {
-      margin-top: 6px;
-      padding-top: 12px;
+      margin-top: 4px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .sw-warning {
@@ -581,47 +814,33 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
+      bottom: 16px;
+      right: 16px;
       background: var(--bg-card);
       border: 1px solid var(--accent);
       color: var(--text-main);
-      padding: 11px 15px;
+      padding: 9px 14px;
       border-radius: 9px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      font-size: 0.83rem;
       z-index: 60;
       display: none;
       align-items: center;
       gap: 8px;
-      max-width: calc(100vw - 36px);
+      max-width: calc(100vw - 32px);
     }
 
     .toast.show {
       display: flex;
-    }
-
-    @media (max-width: 860px) {
-      .clip-item {
-        grid-template-columns: 30px 1fr;
-      }
-      .clip-actions {
-        grid-column: 1 / -1;
-        justify-content: flex-start;
-        flex-wrap: wrap;
-      }
-      .brand span {
-        display: none;
-      }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="brand" id="brandHelpTrigger" title="Ayuda e información de SongSplitr">
+  <div class="brand" id="brandHelpTrigger" title="Pulsa para ver Ayuda, instrucciones y versión">
     <div class="brand-icon">
-      <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+      <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
         <rect x="8" y="22" width="5" height="20" rx="2.5" fill="#fff"/>
         <rect x="17" y="13" width="5" height="38" rx="2.5" fill="#fff"/>
         <rect x="26" y="18" width="5" height="28" rx="2.5" fill="#fff"/>
@@ -631,17 +850,28 @@
       </svg>
     </div>
     <div class="brand-text">
-      <h1>SongSplitr</h1>
+      <h1>SongSplitr <small>Ayuda</small></h1>
       <span>Cortador visual y automático de pistas MP3</span>
     </div>
   </div>
 
-  <div class="header-actions">
-    <span id="netStatusBadge" class="status-pill">● Local / Online</span>
-    <button id="btnInstallApp" class="amber" style="display:none;">📲 Instalar</button>
-    <button id="btnOpenAudio" class="primary">📂 Abrir Audio</button>
-    <button id="btnOpenProjects">🗂️ Proyectos</button>
-    <button id="btnHelp" title="Ayuda y versión">❓</button>
+  <div class="header-right">
+    <span id="netStatusBadge" class="status-pill">● Online</span>
+    <button id="btnMainMenu" class="menu-btn" aria-haspopup="true" aria-expanded="false">☰ Menú</button>
+    <div id="mainDropdown" class="dropdown-menu" role="menu">
+      <button type="button" class="dropdown-item" id="menuOpenAudio"><span>📂 Abrir audio</span></button>
+      <button type="button" class="dropdown-item" id="menuOpenProjects"><span>🗂️ Proyectos</span></button>
+      <button type="button" class="dropdown-item highlight" id="menuInstallApp" style="display:none;"><span>📲 Instalar App</span></button>
+      <div class="dropdown-divider"></div>
+      <div class="font-size-row">
+        <span>🔤 Tamaño texto</span>
+        <div class="font-size-controls">
+          <button type="button" id="btnFontDown" title="Reducir tamaño de texto">A-</button>
+          <span id="fontScaleLabel" style="min-width:34px; text-align:center; color:var(--text-main);">100%</span>
+          <button type="button" id="btnFontUp" title="Aumentar tamaño de texto">A+</button>
+        </div>
+      </div>
+    </div>
     <input type="file" id="fileInputAudio" accept="audio/*" hidden />
     <input type="file" id="fileInputJson" accept=".json,application/json" hidden />
   </div>
@@ -653,17 +883,17 @@
     <h2>Arrastra aquí tu archivo de audio o haz clic para seleccionarlo</h2>
     <p>Compatible con WAV, MP3, OGG, M4A y FLAC. Procesamiento 100 % local y sin conexión.</p>
     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-      <button type="button" class="primary">Seleccionar archivo de audio</button>
+      <button type="button" class="primary">📂 Seleccionar audio</button>
       <button type="button" id="btnHomeImportJson">📥 Importar copia (.json)</button>
     </div>
   </div>
 
   <!-- Lista rápida de proyectos locales guardados en pantalla inicial -->
   <div id="recentHomePanel" class="recent-home">
-    <div class="panel-header" style="margin-bottom: 4px;">
+    <div class="panel-header">
       <div class="panel-title">🗂️ Proyectos Guardados en este Dispositivo</div>
     </div>
-    <div id="recentHomeList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div id="recentHomeList" style="display:flex; flex-direction:column; gap:6px;"></div>
   </div>
 
   <!-- Área de trabajo principal -->
@@ -671,108 +901,118 @@
 
     <!-- Barra de Proyecto -->
     <div class="panel">
-      <div class="panel-header" style="margin-bottom: 0;">
+      <div class="panel-header">
         <div class="project-meta">
           <span class="panel-title">Proyecto:</span>
-          <input type="text" id="projectName" placeholder="Nombre del proyecto (ej. Ensayo 10 Dic)" />
+          <input type="text" id="projectName" placeholder="Nombre del proyecto" />
           <span class="badge" id="audioInfoBadge">Sin audio</span>
         </div>
         <div class="toolbar-group">
-          <button id="btnSaveProject" class="success">💾 Guardar Proyecto</button>
-          <button id="btnExportJson">📤 Exportar copia (.json)</button>
-          <button id="btnImportJson">📥 Importar copia (.json)</button>
+          <button id="btnSaveProject" class="success" title="Guardar proyecto en este dispositivo">💾 Guardar</button>
+          <button id="btnExportJson" title="Exportar copia de seguridad JSON">📤 .json</button>
+          <button id="btnImportJson" title="Importar copia JSON">📥 .json</button>
         </div>
       </div>
     </div>
 
     <!-- Visor de Forma de Onda -->
-    <div class="panel">
+    <div class="panel" id="waveformPanel">
       <div class="toolbar">
         <div class="toolbar-group">
-          <button id="btnPlayPause" class="primary">▶️ Reproducir</button>
-          <button id="btnStop">⏹️ Detener</button>
-          <button id="btnPlaySelected" disabled>🎧 Escuchar Corte</button>
+          <!-- Play / Pause (solo icono) -->
+          <button id="btnPlayPause" class="primary icon-only" title="Reproducir / Pausar (Espacio)" aria-label="Reproducir o Pausar">
+            <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <!-- Stop (solo icono) -->
+          <button id="btnStop" class="icon-only" title="Detener y volver al inicio" aria-label="Detener">
+            <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+          </button>
+          <!-- Escuchar Corte Activo (solo icono) -->
+          <button id="btnPlaySelected" class="icon-only" disabled title="Escuchar canción seleccionada" aria-label="Escuchar corte seleccionado">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z"/></svg>
+          </button>
+          <!-- Dividir en Cursor (solo icono) -->
+          <button id="btnSplitAtCursor" class="icon-only" title="Dividir corte en la posición del cursor" aria-label="Dividir en cursor">
+            <svg viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z"/></svg>
+          </button>
+          <!-- Reset Zoom (solo icono) -->
+          <button id="btnResetZoom" class="icon-only" title="Ver onda completa (Zoom 1x)" aria-label="Restablecer zoom">
+            <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
+          </button>
           <div class="time-display" id="timeDisplay">00:00.00 / 00:00.00</div>
         </div>
+
+        <!-- Barra de Velocidad Progresiva 0.25x a 16x -->
         <div class="toolbar-group">
-          <button id="btnSplitAtCursor" title="Dividir el corte activo en la posición del cursor">✂️ Dividir en Cursor</button>
-          <div class="slider-control">
-            <span>Zoom:</span>
-            <input type="range" id="zoomSlider" min="1" max="30" step="0.5" value="1" />
-            <span id="zoomLabel">1x</span>
+          <div class="speed-control" title="Velocidad de reproducción (clic en el número para volver a 1x)">
+            <span>⏩</span>
+            <input type="range" id="speedSlider" min="0" max="100" step="0.5" value="33.33" />
+            <span class="speed-val" id="speedLabel" title="Clic para restablecer a 1.00x">1.00x</span>
           </div>
         </div>
       </div>
 
-      <div class="wave-wrapper" id="waveWrapper">
+      <div class="wave-viewport" id="waveViewport">
         <canvas id="waveCanvas"></canvas>
+        <div class="wave-zoom-badge" id="waveZoomBadge">1.0x</div>
       </div>
 
       <div class="wave-hint">
-        <span>💡 <strong>Arrastra</strong> en una zona vacía para crear un corte. <strong>Arrastra los bordes</strong> de cualquier bloque para ajustar inicio/fin.</span>
-        <span>Doble clic en un bloque para escucharlo</span>
+        <span>👆 <strong>Clic:</strong> mover cursor • <strong>Mantener pulsado / Clic derecho:</strong> añadir marca • <strong>Arrastrar borde:</strong> ajustar</span>
+        <span>🔍 <strong>Pinch / Rueda:</strong> zoom • <strong>2 dedos / Arrastrar fondo:</strong> desplazar onda</span>
       </div>
     </div>
 
-    <!-- Detección Automática de Silencios -->
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title">⚡ Detección Automática de Silencios (Primera Ronda)</div>
-        <div class="toolbar-group">
-          <button id="btnDetectSilences" class="primary">✨ Detectar Canciones</button>
-          <button id="btnClearClips" class="danger">🗑️ Limpiar Cortes</button>
+    <!-- Detección Automática de Silencios (Compacta y Ocultable) -->
+    <div class="panel detector-panel">
+      <div class="detector-toggle-header" id="detectorToggle">
+        <div class="panel-title">⚡ Detección Automática de Silencios <span id="detectorChevron" style="font-size:0.75rem;">▼</span></div>
+        <div class="toolbar-group" onclick="event.stopPropagation()">
+          <button id="btnDetectSilences" class="primary" style="padding:4px 9px; font-size:0.78rem;">✨ Detectar</button>
+          <button id="btnClearClips" class="danger" style="padding:4px 8px; font-size:0.78rem;" title="Limpiar todos los cortes">🗑️</button>
         </div>
       </div>
-      <div class="detector-grid">
-        <div class="field">
-          <label>
-            <span>Umbral de silencio (dB)</span>
-            <strong id="valThreshold">-38 dB</strong>
-          </label>
-          <input type="range" id="silenceThreshold" min="-65" max="-15" step="1" value="-38" />
-        </div>
-        <div class="field">
-          <label>
-            <span>Duración mínima del silencio (seg)</span>
-            <strong id="valMinSilence">1.5 s</strong>
-          </label>
-          <input type="range" id="minSilenceDuration" min="0.3" max="8" step="0.1" value="1.5" />
-        </div>
-        <div class="field">
-          <label>
-            <span>Duración mínima de canción (seg)</span>
-            <strong id="valMinTrack">5.0 s</strong>
-          </label>
-          <input type="range" id="minTrackDuration" min="1" max="60" step="1" value="5" />
-        </div>
-        <div class="field">
-          <label>
-            <span>Margen / Padding (seg)</span>
-            <strong id="valPadding">0.25 s</strong>
-          </label>
-          <input type="range" id="trackPadding" min="0" max="2" step="0.05" value="0.25" />
+      <div class="detector-body" id="detectorBody">
+        <div class="detector-grid">
+          <div class="field">
+            <label><span>Umbral silencio</span><strong id="valThreshold">-38 dB</strong></label>
+            <input type="range" id="silenceThreshold" min="-65" max="-15" step="1" value="-38" />
+          </div>
+          <div class="field">
+            <label><span>Silencio mínimo</span><strong id="valMinSilence">1.5 s</strong></label>
+            <input type="range" id="minSilenceDuration" min="0.3" max="8" step="0.1" value="1.5" />
+          </div>
+          <div class="field">
+            <label><span>Canción mínima</span><strong id="valMinTrack">5.0 s</strong></label>
+            <input type="range" id="minTrackDuration" min="1" max="60" step="1" value="5" />
+          </div>
+          <div class="field">
+            <label><span>Margen / Padding</span><strong id="valPadding">0.25 s</strong></label>
+            <input type="range" id="trackPadding" min="0" max="2" step="0.05" value="0.25" />
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Lista de Canciones / Cortes del Proyecto -->
+    <!-- Lista Compacta de Canciones / Cortes -->
     <div class="panel">
       <div class="panel-header">
-        <div class="panel-title">🎵 Canciones Definidas en el Proyecto (<span id="clipCount">0</span>)</div>
+        <div class="panel-title">🎵 Canciones (<span id="clipCount">0</span>)</div>
         <div class="toolbar-group">
-          <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 7px 10px; border-radius: 7px; font-size: 0.83rem;">
-            <option value="128">MP3 128 kbps</option>
-            <option value="192" selected>MP3 192 kbps (Recomendado)</option>
-            <option value="320">MP3 320 kbps (Alta calidad)</option>
+          <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 5px 8px; border-radius: 7px; font-size: 0.78rem;">
+            <option value="128">128k</option>
+            <option value="192" selected>192k</option>
+            <option value="320">320k</option>
           </select>
-          <button id="btnAddManualClip">➕ Añadir Corte</button>
-          <button id="btnExportAllMp3" class="success" disabled>📦 Exportar Todos (MP3)</button>
+          <button id="btnAddManualClip" style="padding:5px 9px; font-size:0.78rem;">➕ Corte</button>
+          <button id="btnExportAllMp3" class="success" disabled style="padding:5px 9px; font-size:0.78rem;">📦 Todo MP3</button>
         </div>
       </div>
 
       <div id="clipsList" class="clips-list">
-        <p style="color: var(--text-muted); font-size: 0.86rem; padding: 10px 0;">
-          Aún no hay cortes. Arrastra sobre la forma de onda o usa la detección automática de silencios.
+        <p style="color: var(--text-muted); font-size: 0.82rem; padding: 6px 0;">
+          Sin cortes aún. Mantén pulsado sobre la onda o usa Detectar.
         </p>
       </div>
     </div>
@@ -800,38 +1040,39 @@
     </div>
     <div class="modal-body">
       <p>
-        <strong>SongSplitr</strong> permite cargar grabaciones largas (ensayos, conciertos, sesiones o podcasts), dividirlas en canciones individuales de forma automática o visual y exportar cada pista directamente en formato <strong>MP3</strong> sin necesidad de conexión a internet.
+        <strong>SongSplitr</strong> permite cargar grabaciones largas (ensayos, conciertos, sesiones o podcasts), dividirlas en canciones individuales de forma automática o visual y exportar cada pista directamente en formato <strong>MP3</strong> sin conexión a internet.
       </p>
 
       <div class="help-section">
-        <h4>1. Modos de corte de audio</h4>
+        <h4>1. Gestos en la forma de onda</h4>
         <ul>
-          <li><strong>Detección automática de silencios:</strong> Ajusta el umbral (dB) y la duración mínima del silencio para generar una primera división automática de todas las canciones.</li>
-          <li><strong>Selección visual en la onda:</strong> Haz clic y arrastra sobre cualquier zona libre de la forma de onda para marcar un corte. Arrastra los bordes izquierdo o derecho de cualquier bloque para afinarlo, o usa <em>Dividir en Cursor</em>.</li>
+          <li><strong>Clic / toque corto:</strong> Mueve el cursor rojo de reproducción a ese punto.</li>
+          <li><strong>Pulsación prolongada (o clic derecho en PC):</strong> Crea una nueva marca/canción en ese punto.</li>
+          <li><strong>Arrastrar borde izquierdo/derecho de un bloque:</strong> Ajusta el inicio o fin con precisión.</li>
+          <li><strong>Pinch con 2 dedos (o rueda del ratón en PC):</strong> Zoom continuo sin límite hacia dentro o fuera.</li>
+          <li><strong>Desplazar 2 dedos (o arrastrar el fondo en PC):</strong> Desplaza horizontalmente la onda cuando hay zoom.</li>
         </ul>
       </div>
 
       <div class="help-section">
-        <h4>2. Proyectos y copias de seguridad</h4>
+        <h4>2. Botón de enfoque en canciones (🎯)</h4>
         <ul>
-          <li>Cada proyecto guarda la lista de canciones, tiempos de inicio/fin y el audio original en la base de datos local del navegador (IndexedDB).</li>
-          <li>Puedes exportar o importar la definición de cortes en formato <strong>.json</strong> para compartirla o respaldarla.</li>
+          <li>Cada canción en la lista incluye un botón <strong>🎯</strong>: al activarlo, la vista se desplaza automáticamente al visor de onda y ajusta el zoom exactamente sobre esa canción.</li>
         </ul>
       </div>
 
       <div class="help-section">
         <h4>3. Instalación como App (PWA)</h4>
         <ul>
-          <li>Si ves el botón <strong>📲 Instalar</strong> en la barra superior, púlsalo para instalar SongSplitr en tu dispositivo.</li>
-          <li>Si no aparece el botón, abre el menú <strong>⋮</strong> de Chrome y selecciona <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</li>
+          <li>Abre <strong>☰ Menú → 📲 Instalar App</strong> (o usa <strong>⋮ → Instalar aplicación</strong> en Chrome).</li>
         </ul>
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.0.1</strong> · Última versión: <strong id="helpAppDate">10/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.1.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
-          <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.76rem;">🔄 Buscar actualización</button>
+          <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
         </div>
         <div id="swVersionWarning" class="sw-warning">⚠️ La caché del Service Worker no coincide con la versión actual. Pulsa "Buscar actualización" y recarga.</div>
         <div style="margin-top:4px; color: var(--text-main); font-weight: 600;">Made with AI by Javinet3D</div>
@@ -840,17 +1081,12 @@
   </div>
 </div>
 
-<!-- Toast de estado -->
+<!-- Toast -->
 <div id="toast" class="toast"></div>
 
 <script>
-/**
- * ============================================================================
- * CONSTANTES DE VERSIÓN (Deben coincidir con sw.js)
- * ============================================================================
- */
-const APP_VERSION = '1.0.1';
-const APP_DATE = '10/12/2026';
+const APP_VERSION = '1.1.0';
+const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
 /**
@@ -1146,10 +1382,14 @@ const state = {
   peaks: null,
   clips: [],
   selectedClipId: null,
-  zoom: 1,
+  focusedClipId: null,
+  zoom: 1,         // Sin límite superior (1 = onda completa)
+  viewStart: 0,    // Inicio de ventana visible en segundos
+  playbackRate: 1, // 0.25x a 16x
+  uiScale: 1,      // Escala de tamaño de texto
   isPlaying: false,
-  playStartTime: 0,
-  playOffset: 0,
+  playStartAudioTime: 0,
+  playStartOffset: 0,
   playLimitEnd: null,
   sourceNode: null,
   audioCtx: null,
@@ -1165,31 +1405,43 @@ const CLIP_COLORS = [
 const dom = {
   brandHelpTrigger: document.getElementById("brandHelpTrigger"),
   netStatusBadge: document.getElementById("netStatusBadge"),
-  btnInstallApp: document.getElementById("btnInstallApp"),
-  btnHelp: document.getElementById("btnHelp"),
+  btnMainMenu: document.getElementById("btnMainMenu"),
+  mainDropdown: document.getElementById("mainDropdown"),
+  menuOpenAudio: document.getElementById("menuOpenAudio"),
+  menuOpenProjects: document.getElementById("menuOpenProjects"),
+  menuInstallApp: document.getElementById("menuInstallApp"),
+  btnFontDown: document.getElementById("btnFontDown"),
+  btnFontUp: document.getElementById("btnFontUp"),
+  fontScaleLabel: document.getElementById("fontScaleLabel"),
   dropzone: document.getElementById("dropzone"),
   recentHomePanel: document.getElementById("recentHomePanel"),
   recentHomeList: document.getElementById("recentHomeList"),
   workspace: document.getElementById("workspace"),
   fileInputAudio: document.getElementById("fileInputAudio"),
   fileInputJson: document.getElementById("fileInputJson"),
-  btnOpenAudio: document.getElementById("btnOpenAudio"),
-  btnOpenProjects: document.getElementById("btnOpenProjects"),
   btnImportJson: document.getElementById("btnImportJson"),
   btnHomeImportJson: document.getElementById("btnHomeImportJson"),
   btnSaveProject: document.getElementById("btnSaveProject"),
   btnExportJson: document.getElementById("btnExportJson"),
   projectName: document.getElementById("projectName"),
   audioInfoBadge: document.getElementById("audioInfoBadge"),
+  waveformPanel: document.getElementById("waveformPanel"),
   btnPlayPause: document.getElementById("btnPlayPause"),
+  iconPlay: document.getElementById("iconPlay"),
+  iconPause: document.getElementById("iconPause"),
   btnStop: document.getElementById("btnStop"),
   btnPlaySelected: document.getElementById("btnPlaySelected"),
   btnSplitAtCursor: document.getElementById("btnSplitAtCursor"),
+  btnResetZoom: document.getElementById("btnResetZoom"),
   timeDisplay: document.getElementById("timeDisplay"),
-  zoomSlider: document.getElementById("zoomSlider"),
-  zoomLabel: document.getElementById("zoomLabel"),
-  waveWrapper: document.getElementById("waveWrapper"),
+  speedSlider: document.getElementById("speedSlider"),
+  speedLabel: document.getElementById("speedLabel"),
+  waveViewport: document.getElementById("waveViewport"),
   waveCanvas: document.getElementById("waveCanvas"),
+  waveZoomBadge: document.getElementById("waveZoomBadge"),
+  detectorToggle: document.getElementById("detectorToggle"),
+  detectorChevron: document.getElementById("detectorChevron"),
+  detectorBody: document.getElementById("detectorBody"),
   silenceThreshold: document.getElementById("silenceThreshold"),
   minSilenceDuration: document.getElementById("minSilenceDuration"),
   minTrackDuration: document.getElementById("minTrackDuration"),
@@ -1218,7 +1470,7 @@ const dom = {
   toast: document.getElementById("toast")
 };
 
-function showToast(msg, duration = 3200) {
+function showToast(msg, duration = 3000) {
   dom.toast.textContent = msg;
   dom.toast.classList.add("show");
   clearTimeout(dom.toast._timer);
@@ -1240,9 +1492,16 @@ function sanitizeFilename(name) {
 
 function getCurrentCursorTime() {
   if (!state.audioBuffer) return 0;
-  if (!state.isPlaying) return state.playOffset;
-  const elapsed = state.audioCtx.currentTime - state.playStartTime;
-  return Math.min(state.audioBuffer.duration, state.playOffset + elapsed);
+  if (!state.isPlaying) return state.playStartOffset;
+  const elapsed = (state.audioCtx.currentTime - state.playStartAudioTime) * state.playbackRate;
+  return Math.min(state.audioBuffer.duration, state.playStartOffset + elapsed);
+}
+
+function applyUiScale(scale) {
+  state.uiScale = Math.max(0.8, Math.min(1.45, Number(scale.toFixed(2))));
+  document.documentElement.style.setProperty("--ui-scale", state.uiScale);
+  dom.fontScaleLabel.textContent = Math.round(state.uiScale * 100) + "%";
+  saveSettingsToLocalStorage();
 }
 
 function saveSettingsToLocalStorage() {
@@ -1252,7 +1511,8 @@ function saveSettingsToLocalStorage() {
       minSilence: dom.minSilenceDuration.value,
       minTrack: dom.minTrackDuration.value,
       padding: dom.trackPadding.value,
-      bitrate: dom.mp3Bitrate.value
+      bitrate: dom.mp3Bitrate.value,
+      uiScale: state.uiScale
     };
     localStorage.setItem("songsplitr_settings", JSON.stringify(settings));
   } catch (_) {}
@@ -1282,6 +1542,9 @@ function loadSettingsFromLocalStorage() {
     if (s.bitrate) {
       dom.mp3Bitrate.value = s.bitrate;
     }
+    if (s.uiScale) {
+      applyUiScale(parseFloat(s.uiScale));
+    }
   } catch (_) {}
 }
 
@@ -1290,9 +1553,38 @@ function updateNetworkBadge() {
     dom.netStatusBadge.textContent = "● Online";
     dom.netStatusBadge.classList.remove("offline");
   } else {
-    dom.netStatusBadge.textContent = "● Offline (Local)";
+    dom.netStatusBadge.textContent = "● Offline";
     dom.netStatusBadge.classList.add("offline");
   }
+}
+
+/* Mapeo progresivo (logarítmico) de slider 0..100 a velocidad 0.25x..16x con 1.00x en 33.33 */
+function sliderToSpeed(val) {
+  // 0 -> 0.25 (2^-2), 33.333 -> 1.0 (2^0), 100 -> 16.0 (2^4)
+  const exp = -2 + (val / 100) * 6;
+  const raw = Math.pow(2, exp);
+  if (Math.abs(raw - 1.0) < 0.04) return 1.0;
+  return Number(raw.toFixed(2));
+}
+
+function speedToSlider(speed) {
+  const exp = Math.log2(Math.max(0.25, Math.min(16, speed)));
+  return ((exp + 2) / 6) * 100;
+}
+
+function setPlaybackSpeed(speed) {
+  if (state.isPlaying) {
+    const cur = getCurrentCursorTime();
+    state.playStartOffset = cur;
+    state.playStartAudioTime = state.audioCtx.currentTime;
+  }
+  state.playbackRate = speed;
+  if (state.sourceNode) {
+    try {
+      state.sourceNode.playbackRate.value = speed;
+    } catch (_) {}
+  }
+  dom.speedLabel.textContent = speed.toFixed(2) + "x";
 }
 
 /**
@@ -1315,10 +1607,10 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     state.audioBlob = fileOrBlob;
     state.audioBuffer = audioBuffer;
     state.audioFileName = fileName;
-    state.playOffset = 0;
+    state.playStartOffset = 0;
     state.zoom = 1;
-    dom.zoomSlider.value = "1";
-    dom.zoomLabel.textContent = "1x";
+    state.viewStart = 0;
+    state.focusedClipId = null;
 
     computeWaveformPeaks(audioBuffer);
 
@@ -1335,7 +1627,7 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     }
 
     dom.projectName.value = state.projectName;
-    dom.audioInfoBadge.textContent = `${fileName} • ${formatTime(audioBuffer.duration)} • ${audioBuffer.sampleRate} Hz`;
+    dom.audioInfoBadge.textContent = `${fileName} • ${formatTime(audioBuffer.duration)}`;
     dom.dropzone.style.display = "none";
     dom.recentHomePanel.classList.remove("visible");
     dom.workspace.classList.add("active");
@@ -1351,7 +1643,8 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
 }
 
 function computeWaveformPeaks(audioBuffer) {
-  const numBuckets = 8000;
+  // Alta resolución (24.000 muestras) para permitir zoom extremo sin pixelación excesiva
+  const numBuckets = 24000;
   const channelData = audioBuffer.getChannelData(0);
   const blockSize = Math.max(1, Math.floor(channelData.length / numBuckets));
   const peaks = new Float32Array(numBuckets);
@@ -1359,7 +1652,8 @@ function computeWaveformPeaks(audioBuffer) {
   for (let i = 0; i < numBuckets; i++) {
     const start = i * blockSize;
     let max = 0;
-    for (let j = 0; j < blockSize && (start + j) < channelData.length; j += 4) {
+    const step = Math.max(1, Math.floor(blockSize / 16));
+    for (let j = 0; j < blockSize && (start + j) < channelData.length; j += step) {
       const abs = Math.abs(channelData[start + j]);
       if (abs > max) max = abs;
     }
@@ -1448,52 +1742,126 @@ function detectSilencesAndSplit() {
   }
 
   if (detectedClips.length === 0) {
-    showToast("⚠️ No se detectaron canciones con esos parámetros. Prueba subir el umbral dB.");
+    showToast("⚠️ No se detectaron canciones con esos parámetros.");
     return;
   }
 
   state.clips = detectedClips;
   state.selectedClipId = detectedClips[0].id;
+  state.focusedClipId = null;
   renderClipsList();
   drawWaveform();
-  showToast(`✨ Se han detectado ${detectedClips.length} canciones automáticamente`);
+  showToast(`✨ ${detectedClips.length} canciones detectadas`);
 }
 
 /**
  * ============================================================================
- * 6. RENDERIZADO DE ONDA E INTERACCIÓN VISUAL
+ * 6. VISOR DE ONDA VIRTUALIZADO (ZOOM ILIMITADO, PAN, PULSACIÓN PROLONGADA)
  * ============================================================================
  */
-let dragState = null;
+function getVisibleDuration() {
+  if (!state.audioBuffer) return 1;
+  return state.audioBuffer.duration / state.zoom;
+}
 
-function getCanvasMetrics() {
-  const wrapperWidth = dom.waveWrapper.clientWidth || 600;
-  const width = Math.max(wrapperWidth, Math.floor(wrapperWidth * state.zoom));
-  const height = 205;
-  return { width, height };
+function clampViewStart() {
+  if (!state.audioBuffer) {
+    state.viewStart = 0;
+    return;
+  }
+  const visDur = getVisibleDuration();
+  const maxStart = Math.max(0, state.audioBuffer.duration - visDur);
+  state.viewStart = Math.max(0, Math.min(maxStart, state.viewStart));
 }
 
 function timeToX(sec, width) {
-  if (!state.audioBuffer) return 0;
-  return (sec / state.audioBuffer.duration) * width;
+  const visDur = getVisibleDuration();
+  return ((sec - state.viewStart) / visDur) * width;
 }
 
 function xToTime(x, width) {
   if (!state.audioBuffer) return 0;
-  return Math.max(0, Math.min(state.audioBuffer.duration, (x / width) * state.audioBuffer.duration));
+  const visDur = getVisibleDuration();
+  const t = state.viewStart + (x / width) * visDur;
+  return Math.max(0, Math.min(state.audioBuffer.duration, t));
+}
+
+function zoomAtPoint(newZoom, anchorX, width) {
+  if (!state.audioBuffer) return;
+  const anchorTime = xToTime(anchorX, width);
+  // Sin límite superior de zoom in; mínimo 1x
+  state.zoom = Math.max(1, newZoom);
+  const newVisDur = getVisibleDuration();
+  state.viewStart = anchorTime - (anchorX / width) * newVisDur;
+  clampViewStart();
+
+  // Si el usuario hace zoom manual, desactivar bloqueo de enfoque de canción
+  if (state.focusedClipId) {
+    state.focusedClipId = null;
+    renderClipsList();
+  }
+
+  dom.waveZoomBadge.textContent = state.zoom >= 100
+    ? `${Math.round(state.zoom)}x`
+    : `${state.zoom.toFixed(1)}x`;
+  drawWaveform();
+}
+
+function focusWaveOnClip(clip) {
+  if (!state.audioBuffer || !clip) return;
+  const totalDur = state.audioBuffer.duration;
+  const clipDur = Math.max(0.5, clip.end - clip.start);
+  // Dejar un 12% de margen visual a cada lado de la canción
+  const targetWindow = Math.min(totalDur, clipDur * 1.24);
+  state.zoom = Math.max(1, totalDur / targetWindow);
+  const center = (clip.start + clip.end) / 2;
+  state.viewStart = center - (getVisibleDuration() / 2);
+  clampViewStart();
+
+  dom.waveZoomBadge.textContent = state.zoom >= 100
+    ? `${Math.round(state.zoom)}x`
+    : `${state.zoom.toFixed(1)}x`;
+  drawWaveform();
+
+  // Desplazar suavemente la vista hacia el visor de waveform
+  dom.waveformPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function addClipAtTime(centerTime) {
+  if (!state.audioBuffer) return;
+  const dur = state.audioBuffer.duration;
+  const visDur = getVisibleDuration();
+  const defaultSpan = Math.min(15, Math.max(0.5, visDur * 0.25));
+  const start = Number(Math.max(0, centerTime - defaultSpan * 0.2).toFixed(2));
+  const end = Number(Math.min(dur, start + defaultSpan).toFixed(2));
+
+  const idx = state.clips.length + 1;
+  const newClip = {
+    id: "clip_" + Date.now(),
+    name: `Canción ${String(idx).padStart(2, "0")}`,
+    start,
+    end,
+    color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+  };
+  state.clips.push(newClip);
+  sortClipsChronologically();
+  state.selectedClipId = newClip.id;
+  renderClipsList();
+  drawWaveform();
+  showToast(`✂️ Marca añadida en ${formatTime(start)}`);
 }
 
 function drawWaveform() {
   if (!state.audioBuffer || !state.peaks) return;
 
-  const { width, height } = getCanvasMetrics();
+  const rect = dom.waveViewport.getBoundingClientRect();
+  const width = Math.max(200, Math.floor(rect.width));
+  const height = Math.max(120, Math.floor(rect.height));
   const dpr = window.devicePixelRatio || 1;
 
   if (dom.waveCanvas.width !== width * dpr || dom.waveCanvas.height !== height * dpr) {
     dom.waveCanvas.width = width * dpr;
     dom.waveCanvas.height = height * dpr;
-    dom.waveCanvas.style.width = width + "px";
-    dom.waveCanvas.style.height = height + "px";
   }
 
   const ctx = dom.waveCanvas.getContext("2d");
@@ -1511,166 +1879,295 @@ function drawWaveform() {
   ctx.lineTo(width, midY);
   ctx.stroke();
 
+  const totalDur = state.audioBuffer.duration;
+  const visDur = getVisibleDuration();
+  const viewEnd = state.viewStart + visDur;
   const peaks = state.peaks;
+
+  // Dibujar forma de onda solo en la ventana visible
   ctx.fillStyle = "#38bdf8";
   for (let x = 0; x < width; x++) {
-    const pIdx = Math.floor((x / width) * peaks.length);
-    const amp = peaks[pIdx] || 0;
+    const t0 = state.viewStart + (x / width) * visDur;
+    const t1 = state.viewStart + ((x + 1) / width) * visDur;
+    const i0 = Math.max(0, Math.floor((t0 / totalDur) * peaks.length));
+    const i1 = Math.min(peaks.length - 1, Math.floor((t1 / totalDur) * peaks.length));
+
+    let amp = peaks[i0] || 0;
+    for (let i = i0 + 1; i <= i1; i++) {
+      if (peaks[i] > amp) amp = peaks[i];
+    }
+
     const barH = Math.max(2, amp * (height * 0.82));
-    ctx.fillRect(x, midY - barH / 2, 1.2, barH);
+    ctx.fillRect(x, midY - barH / 2, 1.25, barH);
   }
 
+  // Dibujar cortes visibles
   state.clips.forEach((clip, idx) => {
+    if (clip.end < state.viewStart || clip.start > viewEnd) return;
     const x1 = timeToX(clip.start, width);
     const x2 = timeToX(clip.end, width);
-    const w = Math.max(2, x2 - x1);
+    const w = Math.max(3, x2 - x1);
     const isSelected = clip.id === state.selectedClipId;
 
     ctx.fillStyle = isSelected ? "rgba(59, 130, 246, 0.28)" : "rgba(16, 185, 129, 0.16)";
     ctx.fillRect(x1, 0, w, height);
 
+    // Bordes laterales arrastrables (4px de ancho)
     ctx.fillStyle = isSelected ? "#60a5fa" : clip.color;
-    ctx.fillRect(x1, 0, 3, height);
-    ctx.fillRect(x2 - 3, 0, 3, height);
+    ctx.fillRect(x1, 0, 4, height);
+    ctx.fillRect(x2 - 4, 0, 4, height);
 
-    ctx.fillStyle = isSelected ? "#3b82f6" : "#1e293b";
-    const labelText = `${idx + 1}. ${clip.name}`;
-    ctx.font = "bold 11px system-ui, sans-serif";
-    const textW = ctx.measureText(labelText).width + 10;
-    ctx.fillRect(x1 + 3, 4, Math.min(textW, w - 4), 18);
+    // Etiqueta del corte
+    if (w > 24) {
+      ctx.fillStyle = isSelected ? "#2563eb" : "#1e293b";
+      const labelText = `${idx + 1}. ${clip.name}`;
+      ctx.font = "bold 11px system-ui, sans-serif";
+      const textW = ctx.measureText(labelText).width + 10;
+      const drawX = Math.max(0, x1 + 4);
+      ctx.fillRect(drawX, 4, Math.min(textW, Math.max(0, x2 - drawX - 4)), 18);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(labelText, x1 + 8, 17, Math.max(10, w - 10));
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(labelText, drawX + 5, 17, Math.max(8, x2 - drawX - 8));
+    }
   });
 
+  // Cursor rojo de reproducción
   const cursorSec = getCurrentCursorTime();
-  const cursorX = timeToX(cursorSec, width);
-  ctx.strokeStyle = "#ef4444";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cursorX, 0);
-  ctx.lineTo(cursorX, height);
-  ctx.stroke();
+  if (cursorSec >= state.viewStart && cursorSec <= viewEnd) {
+    const cursorX = timeToX(cursorSec, width);
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cursorX, 0);
+    ctx.lineTo(cursorX, height);
+    ctx.stroke();
+  }
 
   ctx.restore();
 }
 
-dom.waveCanvas.addEventListener("pointerdown", (e) => {
-  if (!state.audioBuffer) return;
-  const rect = dom.waveCanvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const { width } = getCanvasMetrics();
-  const clickTime = xToTime(x, width);
+/**
+ * ============================================================================
+ * 7. GESTOS EN WAVEFORM:
+ * - Clic corto -> desplazar cursor a esa zona
+ * - Pulsación prolongada (o botón derecho en PC) -> añadir marca
+ * - Arrastrar borde -> redimensionar corte
+ * - Pinch / Rueda ratón -> zoom in/out sin límite
+ * - 2 dedos / Arrastrar fondo en PC -> desplazar wave (pan)
+ * ============================================================================
+ */
+const activePointers = new Map();
+let gesture = null;
+let longPressTimer = null;
 
-  const edgeTolSec = xToTime(9, width);
+function clearLongPress() {
+  if (longPressTimer) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+}
+
+dom.waveViewport.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  if (!state.audioBuffer) return;
+  const rect = dom.waveViewport.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const t = xToTime(x, rect.width);
+  addClipAtTime(t);
+});
+
+dom.waveViewport.addEventListener("wheel", (e) => {
+  if (!state.audioBuffer) return;
+  e.preventDefault();
+  const rect = dom.waveViewport.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const factor = e.deltaY < 0 ? 1.25 : 0.8;
+  zoomAtPoint(state.zoom * factor, x, rect.width);
+}, { passive: false });
+
+dom.waveViewport.addEventListener("pointerdown", (e) => {
+  if (!state.audioBuffer) return;
+  // Ignorar botón derecho aquí porque lo maneja contextmenu
+  if (e.button === 2) return;
+
+  dom.waveViewport.setPointerCapture(e.pointerId);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  const rect = dom.waveViewport.getBoundingClientRect();
+  const width = rect.width;
+
+  // Si hay 2 dedos activos -> iniciar Pinch Zoom + Pan con 2 dedos
+  if (activePointers.size === 2) {
+    clearLongPress();
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const midX = ((pts[0].x + pts[1].x) / 2) - rect.left;
+    gesture = {
+      type: "pinch",
+      startDist: Math.max(10, dist),
+      startZoom: state.zoom,
+      anchorTime: xToTime(midX, width),
+      lastMidX: midX
+    };
+    return;
+  }
+
+  // 1 puntero (ratón izquierdo o 1 dedo táctil)
+  const localX = e.clientX - rect.left;
+  const clickTime = xToTime(localX, width);
+  const edgeTolSec = (11 / width) * getVisibleDuration();
+
+  // Comprobar si toca borde de algún corte
   for (const clip of state.clips) {
     if (Math.abs(clickTime - clip.start) <= edgeTolSec) {
       state.selectedClipId = clip.id;
-      dragState = { mode: "move-start", clipId: clip.id };
+      gesture = { type: "move-start", clipId: clip.id, moved: false };
       renderClipsList();
       drawWaveform();
-      dom.waveCanvas.setPointerCapture(e.pointerId);
       return;
     }
     if (Math.abs(clickTime - clip.end) <= edgeTolSec) {
       state.selectedClipId = clip.id;
-      dragState = { mode: "move-end", clipId: clip.id };
+      gesture = { type: "move-end", clipId: clip.id, moved: false };
       renderClipsList();
       drawWaveform();
-      dom.waveCanvas.setPointerCapture(e.pointerId);
       return;
     }
   }
 
-  const insideClip = state.clips.find(c => clickTime >= c.start && clickTime <= c.end);
-  if (insideClip) {
-    state.selectedClipId = insideClip.id;
-    seekTo(clickTime);
+  // Preparar posible Pan (arrastre en PC o 1 dedo) o Clic corto o Pulsación prolongada
+  gesture = {
+    type: "pending",
+    startX: e.clientX,
+    startY: e.clientY,
+    localX,
+    clickTime,
+    startViewStart: state.viewStart,
+    moved: false,
+    longPressed: false
+  };
+
+  clearLongPress();
+  longPressTimer = setTimeout(() => {
+    if (gesture && gesture.type === "pending" && !gesture.moved) {
+      gesture.longPressed = true;
+      addClipAtTime(gesture.clickTime);
+    }
+  }, 480);
+});
+
+dom.waveViewport.addEventListener("pointermove", (e) => {
+  if (!state.audioBuffer) return;
+  const rect = dom.waveViewport.getBoundingClientRect();
+  const width = rect.width;
+
+  if (activePointers.has(e.pointerId)) {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  }
+
+  // Cursor visual en PC cuando no hay gesto activo
+  if (!gesture) {
+    const localX = e.clientX - rect.left;
+    const hoverTime = xToTime(localX, width);
+    const edgeTolSec = (11 / width) * getVisibleDuration();
+    const nearEdge = state.clips.some(c =>
+      Math.abs(hoverTime - c.start) <= edgeTolSec || Math.abs(hoverTime - c.end) <= edgeTolSec
+    );
+    dom.waveViewport.style.cursor = nearEdge ? "ew-resize" : "pointer";
+    return;
+  }
+
+  // Gesto Pinch + Desplazamiento con 2 dedos
+  if (gesture.type === "pinch" && activePointers.size >= 2) {
+    const pts = Array.from(activePointers.values());
+    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const midX = ((pts[0].x + pts[1].x) / 2) - rect.left;
+
+    const scaleRatio = dist / gesture.startDist;
+    state.zoom = Math.max(1, gesture.startZoom * scaleRatio);
+    const newVisDur = getVisibleDuration();
+    state.viewStart = gesture.anchorTime - (midX / width) * newVisDur;
+    clampViewStart();
+
+    if (state.focusedClipId) {
+      state.focusedClipId = null;
+      renderClipsList();
+    }
+
+    dom.waveZoomBadge.textContent = state.zoom >= 100
+      ? `${Math.round(state.zoom)}x`
+      : `${state.zoom.toFixed(1)}x`;
+    drawWaveform();
+    return;
+  }
+
+  // Redimensionar borde izquierdo o derecho
+  if (gesture.type === "move-start" || gesture.type === "move-end") {
+    const localX = e.clientX - rect.left;
+    const t = xToTime(localX, width);
+    const clip = state.clips.find(c => c.id === gesture.clipId);
+    if (!clip) return;
+    if (gesture.type === "move-start") {
+      clip.start = Number(Math.min(clip.end - 0.05, t).toFixed(2));
+    } else {
+      clip.end = Number(Math.max(clip.start + 0.05, t).toFixed(2));
+    }
     renderClipsList();
     drawWaveform();
     return;
   }
 
-  const newId = "clip_" + Date.now();
-  const idx = state.clips.length + 1;
-  const newClip = {
-    id: newId,
-    name: `Canción ${String(idx).padStart(2, "0")}`,
-    start: Number(clickTime.toFixed(2)),
-    end: Number(clickTime.toFixed(2)),
-    color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
-  };
-  state.clips.push(newClip);
-  state.selectedClipId = newId;
-  dragState = { mode: "create", clipId: newId, anchorTime: clickTime };
-  dom.waveCanvas.setPointerCapture(e.pointerId);
-  renderClipsList();
-  drawWaveform();
-});
+  // Arrastrar fondo -> Pan horizontal de la wave
+  if (gesture.type === "pending" || gesture.type === "pan") {
+    const dx = e.clientX - gesture.startX;
+    if (Math.abs(dx) > 6) {
+      clearLongPress();
+      gesture.type = "pan";
+      gesture.moved = true;
+      dom.waveViewport.style.cursor = "grabbing";
 
-dom.waveCanvas.addEventListener("pointermove", (e) => {
-  if (!state.audioBuffer) return;
-  const rect = dom.waveCanvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const { width } = getCanvasMetrics();
-  const currentTime = xToTime(x, width);
+      const visDur = getVisibleDuration();
+      const deltaSec = (dx / width) * visDur;
+      state.viewStart = gesture.startViewStart - deltaSec;
+      clampViewStart();
 
-  if (!dragState) {
-    const edgeTolSec = xToTime(9, width);
-    const nearEdge = state.clips.some(c =>
-      Math.abs(currentTime - c.start) <= edgeTolSec || Math.abs(currentTime - c.end) <= edgeTolSec
-    );
-    dom.waveCanvas.style.cursor = nearEdge ? "ew-resize" : "crosshair";
-    return;
-  }
-
-  const clip = state.clips.find(c => c.id === dragState.clipId);
-  if (!clip) return;
-
-  if (dragState.mode === "create") {
-    clip.start = Number(Math.min(dragState.anchorTime, currentTime).toFixed(2));
-    clip.end = Number(Math.max(dragState.anchorTime, currentTime).toFixed(2));
-  } else if (dragState.mode === "move-start") {
-    clip.start = Number(Math.min(clip.end - 0.1, currentTime).toFixed(2));
-  } else if (dragState.mode === "move-end") {
-    clip.end = Number(Math.max(clip.start + 0.1, currentTime).toFixed(2));
-  }
-
-  renderClipsList();
-  drawWaveform();
-});
-
-dom.waveCanvas.addEventListener("pointerup", () => {
-  if (!dragState) return;
-  const clip = state.clips.find(c => c.id === dragState.clipId);
-  if (clip && (clip.end - clip.start) < 0.15) {
-    const clickPos = clip.start;
-    state.clips = state.clips.filter(c => c.id !== clip.id);
-    if (state.selectedClipId === clip.id) {
-      state.selectedClipId = state.clips[0]?.id || null;
+      if (state.focusedClipId) {
+        state.focusedClipId = null;
+        renderClipsList();
+      }
+      drawWaveform();
     }
-    seekTo(clickPos);
-  } else {
-    sortClipsChronologically();
   }
-  dragState = null;
-  renderClipsList();
-  drawWaveform();
 });
 
-dom.waveCanvas.addEventListener("dblclick", (e) => {
-  if (!state.audioBuffer) return;
-  const rect = dom.waveCanvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const { width } = getCanvasMetrics();
-  const clickTime = xToTime(x, width);
-  const clip = state.clips.find(c => clickTime >= c.start && clickTime <= c.end);
-  if (clip) {
-    state.selectedClipId = clip.id;
+function handlePointerEnd(e) {
+  activePointers.delete(e.pointerId);
+  clearLongPress();
+
+  if (!gesture) return;
+
+  if (gesture.type === "pending" && !gesture.moved && !gesture.longPressed) {
+    // Clic corto: desplazarse (mover cursor de reproducción) a esa zona
+    const insideClip = state.clips.find(c => gesture.clickTime >= c.start && gesture.clickTime <= c.end);
+    if (insideClip) {
+      state.selectedClipId = insideClip.id;
+      renderClipsList();
+    }
+    seekTo(gesture.clickTime);
+  } else if (gesture.type === "move-start" || gesture.type === "move-end") {
+    sortClipsChronologically();
     renderClipsList();
-    playRange(clip.start, clip.end);
+    drawWaveform();
   }
-});
+
+  if (activePointers.size === 0) {
+    gesture = null;
+    dom.waveViewport.style.cursor = "pointer";
+  }
+}
+
+dom.waveViewport.addEventListener("pointerup", handlePointerEnd);
+dom.waveViewport.addEventListener("pointercancel", handlePointerEnd);
 
 function sortClipsChronologically() {
   state.clips.sort((a, b) => a.start - b.start);
@@ -1678,9 +2175,14 @@ function sortClipsChronologically() {
 
 /**
  * ============================================================================
- * 7. REPRODUCCIÓN DE AUDIO
+ * 8. REPRODUCCIÓN DE AUDIO CON VELOCIDAD PROGRESIVA (0.25x - 16x)
  * ============================================================================
  */
+function updatePlayPauseIcon() {
+  dom.iconPlay.style.display = state.isPlaying ? "none" : "block";
+  dom.iconPause.style.display = state.isPlaying ? "block" : "none";
+}
+
 function playRange(startSec, endSec = null) {
   if (!state.audioBuffer) return;
   stopPlayback(false);
@@ -1691,6 +2193,7 @@ function playRange(startSec, endSec = null) {
 
   const source = state.audioCtx.createBufferSource();
   source.buffer = state.audioBuffer;
+  source.playbackRate.value = state.playbackRate;
   source.connect(state.audioCtx.destination);
 
   const durationToPlay = endSec !== null
@@ -1698,19 +2201,19 @@ function playRange(startSec, endSec = null) {
     : Math.max(0.05, state.audioBuffer.duration - startSec);
 
   state.sourceNode = source;
-  state.playOffset = startSec;
-  state.playStartTime = state.audioCtx.currentTime;
+  state.playStartOffset = startSec;
+  state.playStartAudioTime = state.audioCtx.currentTime;
   state.playLimitEnd = endSec;
   state.isPlaying = true;
 
   source.start(0, startSec, durationToPlay);
-  dom.btnPlayPause.textContent = "⏸️ Pausar";
+  updatePlayPauseIcon();
 
   source.onended = () => {
     if (state.isPlaying) {
       state.isPlaying = false;
-      state.playOffset = endSec !== null ? endSec : 0;
-      dom.btnPlayPause.textContent = "▶️ Reproducir";
+      state.playStartOffset = endSec !== null ? endSec : 0;
+      updatePlayPauseIcon();
       cancelAnimationFrame(state.animFrameId);
       drawWaveform();
       updateTimeDisplay();
@@ -1736,8 +2239,8 @@ function stopPlayback(resetOffset = true) {
   }
   state.isPlaying = false;
   cancelAnimationFrame(state.animFrameId);
-  if (resetOffset) state.playOffset = 0;
-  dom.btnPlayPause.textContent = "▶️ Reproducir";
+  if (resetOffset) state.playStartOffset = 0;
+  updatePlayPauseIcon();
   drawWaveform();
   updateTimeDisplay();
 }
@@ -1745,10 +2248,10 @@ function stopPlayback(resetOffset = true) {
 function seekTo(sec) {
   const wasPlaying = state.isPlaying;
   stopPlayback(false);
-  state.playOffset = Math.max(0, Math.min(state.audioBuffer.duration, sec));
+  state.playStartOffset = Math.max(0, Math.min(state.audioBuffer.duration, sec));
   drawWaveform();
   updateTimeDisplay();
-  if (wasPlaying) playRange(state.playOffset, null);
+  if (wasPlaying) playRange(state.playStartOffset, null);
 }
 
 function updateTimeDisplay() {
@@ -1759,7 +2262,7 @@ function updateTimeDisplay() {
 
 /**
  * ============================================================================
- * 8. LISTA DE CORTES Y EXPORTACIÓN MP3
+ * 9. LISTA COMPACTA DE CANCIONES Y BOTÓN ENFOQUE WAVEFORM
  * ============================================================================
  */
 function renderClipsList() {
@@ -1768,8 +2271,8 @@ function renderClipsList() {
   dom.btnPlaySelected.disabled = !state.selectedClipId;
 
   if (state.clips.length === 0) {
-    dom.clipsList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.86rem; padding: 10px 0;">
-      Aún no hay cortes. Arrastra sobre la forma de onda o usa la detección automática de silencios.
+    dom.clipsList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.82rem; padding: 6px 0;">
+      Sin cortes aún. Mantén pulsado sobre la onda o usa Detectar.
     </p>`;
     return;
   }
@@ -1786,37 +2289,61 @@ function renderClipsList() {
     };
 
     const dur = Math.max(0, clip.end - clip.start);
+    const isFocused = state.focusedClipId === clip.id;
 
     row.innerHTML = `
       <div class="clip-num" style="background: ${clip.color}">${idx + 1}</div>
-      <input type="text" value="${clip.name.replace(/"/g, "&quot;")}" aria-label="Nombre de canción" />
-      <input type="number" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.start}" title="Inicio (seg)" />
-      <input type="number" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.end}" title="Fin (seg)" />
+      <input type="text" class="clip-name-input" value="${clip.name.replace(/"/g, "&quot;")}" aria-label="Nombre de canción" />
+      <div class="clip-times">
+        <input type="number" class="clip-time-input" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.start}" title="Inicio (s)" />
+        <span style="color:var(--text-muted); font-size:0.75rem;">-</span>
+        <input type="number" class="clip-time-input" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.end}" title="Fin (s)" />
+      </div>
       <div class="clip-duration">${formatTime(dur)}</div>
       <div class="clip-actions">
-        <button type="button" class="btn-play" title="Escuchar este corte">▶️</button>
-        <button type="button" class="btn-mp3 success" title="Exportar este corte a MP3">⬇️ MP3</button>
-        <button type="button" class="btn-del danger" title="Eliminar corte">🗑️</button>
+        <button type="button" class="btn-focus-wave ${isFocused ? "active-focus" : ""}" title="Hacer zoom en esta canción y centrar waveform">🎯</button>
+        <button type="button" class="btn-play" title="Escuchar canción">▶️</button>
+        <button type="button" class="btn-mp3 success" title="Descargar MP3">MP3</button>
+        <button type="button" class="btn-del danger" title="Eliminar">🗑️</button>
       </div>
     `;
 
-    const [inputName, inputStart, inputEnd] = row.querySelectorAll("input");
+    const inputName = row.querySelector(".clip-name-input");
+    const [inputStart, inputEnd] = row.querySelectorAll(".clip-time-input");
+
     inputName.addEventListener("input", (e) => {
       clip.name = e.target.value;
       drawWaveform();
     });
     inputStart.addEventListener("change", (e) => {
-      clip.start = Math.max(0, Math.min(clip.end - 0.1, parseFloat(e.target.value) || 0));
+      clip.start = Math.max(0, Math.min(clip.end - 0.05, parseFloat(e.target.value) || 0));
       sortClipsChronologically();
       renderClipsList();
       drawWaveform();
     });
     inputEnd.addEventListener("change", (e) => {
-      clip.end = Math.min(state.audioBuffer.duration, Math.max(clip.start + 0.1, parseFloat(e.target.value) || 0));
+      clip.end = Math.min(state.audioBuffer.duration, Math.max(clip.start + 0.05, parseFloat(e.target.value) || 0));
       sortClipsChronologically();
       renderClipsList();
       drawWaveform();
     });
+
+    row.querySelector(".btn-focus-wave").onclick = () => {
+      state.selectedClipId = clip.id;
+      if (state.focusedClipId === clip.id) {
+        // Si ya estaba enfocado, restaurar vista general 1x
+        state.focusedClipId = null;
+        state.zoom = 1;
+        state.viewStart = 0;
+        dom.waveZoomBadge.textContent = "1.0x";
+        renderClipsList();
+        drawWaveform();
+      } else {
+        state.focusedClipId = clip.id;
+        renderClipsList();
+        focusWaveOnClip(clip);
+      }
+    };
 
     row.querySelector(".btn-play").onclick = () => {
       state.selectedClipId = clip.id;
@@ -1828,9 +2355,8 @@ function renderClipsList() {
 
     row.querySelector(".btn-del").onclick = () => {
       state.clips = state.clips.filter(c => c.id !== clip.id);
-      if (state.selectedClipId === clip.id) {
-        state.selectedClipId = state.clips[0]?.id || null;
-      }
+      if (state.selectedClipId === clip.id) state.selectedClipId = state.clips[0]?.id || null;
+      if (state.focusedClipId === clip.id) state.focusedClipId = null;
       renderClipsList();
       drawWaveform();
     };
@@ -1869,18 +2395,18 @@ async function exportAllClipsMp3() {
     await exportSingleClipMp3(state.clips[i], i + 1);
     await new Promise(r => setTimeout(r, 350));
   }
-  showToast(`🎉 Todos los (${state.clips.length}) archivos MP3 han sido exportados`);
+  showToast(`🎉 Todos los (${state.clips.length}) MP3 exportados`);
 }
 
 /**
  * ============================================================================
- * 9. PERSISTENCIA DE PROYECTOS (INDEXEDDB Y COPIAS JSON)
+ * 10. PERSISTENCIA DE PROYECTOS (INDEXEDDB Y COPIAS JSON)
  * ============================================================================
  */
 function saveCurrentProject() {
   if (!state.audioBuffer) return;
   state.projectName = dom.projectName.value.trim() || "Proyecto sin título";
-  showToast("💾 Guardando proyecto en dispositivo...");
+  showToast("💾 Guardando proyecto...");
 
   const projectData = {
     id: state.projectId || ("proj_" + Date.now()),
@@ -1896,7 +2422,7 @@ function saveCurrentProject() {
     .then(() => showToast("✅ Proyecto guardado localmente"))
     .catch((err) => {
       console.error(err);
-      showToast("❌ Error al guardar en almacenamiento local");
+      showToast("❌ Error al guardar proyecto");
     });
 }
 
@@ -1907,7 +2433,7 @@ async function renderProjectsListInto(container, closeModalOnSelect = false) {
 
     container.innerHTML = "";
     if (projects.length === 0) {
-      container.innerHTML = `<p style="color: var(--text-muted); font-size:0.85rem;">No hay proyectos guardados todavía.</p>`;
+      container.innerHTML = `<p style="color: var(--text-muted); font-size:0.84rem;">No hay proyectos guardados todavía.</p>`;
       return 0;
     }
 
@@ -1918,8 +2444,8 @@ async function renderProjectsListInto(container, closeModalOnSelect = false) {
       card.innerHTML = `
         <div>
           <strong>${p.name}</strong>
-          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
-            Archivo: ${p.audioFileName} • ${p.clips?.length || 0} canciones • ${dateStr}
+          <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 2px;">
+            ${p.audioFileName} • ${p.clips?.length || 0} canciones • ${dateStr}
           </div>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -1980,7 +2506,7 @@ function exportProjectDefinitionJson() {
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   triggerDownload(blob, `${sanitizeFilename(payload.projectName)}.json`);
-  showToast("📤 Copia de proyecto (.json) exportada");
+  showToast("📤 Copia (.json) exportada");
 }
 
 async function importProjectDefinitionJson(file) {
@@ -1990,7 +2516,7 @@ async function importProjectDefinitionJson(file) {
     if (!Array.isArray(data.clips)) throw new Error("Formato inválido");
 
     if (state.clips.length > 0) {
-      const ok = confirm("¿Quieres sobrescribir los cortes actuales con los del archivo importado?");
+      const ok = confirm("¿Sobrescribir los cortes actuales con los del archivo importado?");
       if (!ok) return;
     }
 
@@ -2004,23 +2530,24 @@ async function importProjectDefinitionJson(file) {
       color: c.color || CLIP_COLORS[idx % CLIP_COLORS.length]
     }));
     state.selectedClipId = state.clips[0]?.id || null;
+    state.focusedClipId = null;
 
     if (!state.audioBuffer) {
-      showToast("📂 Copia importada. Selecciona ahora el archivo de audio: " + (data.audioFileName || ""));
+      showToast("📂 Copia importada. Selecciona ahora el audio: " + (data.audioFileName || ""));
       dom.fileInputAudio.click();
     } else {
       renderClipsList();
       drawWaveform();
-      showToast("✅ Cortes importados aplicados al audio actual");
+      showToast("✅ Cortes importados aplicados");
     }
   } catch (err) {
-    showToast("❌ El archivo JSON no tiene un formato válido de SongSplitr");
+    showToast("❌ Archivo JSON no válido");
   }
 }
 
 /**
  * ============================================================================
- * 10. AYUDA, SERVICE WORKER E INSTALACIÓN PWA
+ * 11. AYUDA, SERVICE WORKER E INSTALACIÓN PWA
  * ============================================================================
  */
 async function updateHelpSwInfo() {
@@ -2051,13 +2578,63 @@ function openHelpModal() {
 
 /**
  * ============================================================================
- * 11. EVENTOS DE INTERFAZ Y ARRANQUE OFFLINE-FIRST
+ * 12. EVENTOS DE INTERFAZ Y ARRANQUE OFFLINE-FIRST
  * ============================================================================
  */
+function closeDropdownMenu() {
+  dom.mainDropdown.classList.remove("open");
+  dom.btnMainMenu.setAttribute("aria-expanded", "false");
+}
+
 function setupEventListeners() {
+  // Título abre Ayuda e información
   dom.brandHelpTrigger.onclick = openHelpModal;
-  dom.btnHelp.onclick = openHelpModal;
   dom.btnCloseHelpModal.onclick = () => dom.helpModal.classList.remove("open");
+
+  // Menú desplegable principal
+  dom.btnMainMenu.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = dom.mainDropdown.classList.toggle("open");
+    dom.btnMainMenu.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!dom.mainDropdown.contains(e.target) && e.target !== dom.btnMainMenu) {
+      closeDropdownMenu();
+    }
+  });
+
+  dom.menuOpenAudio.onclick = () => {
+    closeDropdownMenu();
+    dom.fileInputAudio.click();
+  };
+
+  dom.menuOpenProjects.onclick = () => {
+    closeDropdownMenu();
+    openProjectsModal();
+  };
+
+  dom.menuInstallApp.onclick = () => {
+    closeDropdownMenu();
+    if (!state.deferredInstallPrompt) return;
+    state.deferredInstallPrompt.prompt();
+    state.deferredInstallPrompt.userChoice.finally(() => {
+      state.deferredInstallPrompt = null;
+      dom.menuInstallApp.style.display = "none";
+    });
+  };
+
+  dom.btnFontDown.onclick = (e) => {
+    e.stopPropagation();
+    applyUiScale(state.uiScale - 0.1);
+    drawWaveform();
+  };
+
+  dom.btnFontUp.onclick = (e) => {
+    e.stopPropagation();
+    applyUiScale(state.uiScale + 0.1);
+    drawWaveform();
+  };
 
   dom.btnCheckUpdate.onclick = async () => {
     try {
@@ -2065,18 +2642,17 @@ function setupEventListeners() {
         const reg = await navigator.serviceWorker.getRegistration();
         if (reg) {
           await reg.update();
-          showToast("🔄 Comprobación de actualización completada. Recarga si hay nueva versión.");
+          showToast("🔄 Comprobación completada. Recarga si hay nueva versión.");
           updateHelpSwInfo();
           return;
         }
       }
       showToast("ℹ️ Service Worker no registrado aún");
     } catch (_) {
-      showToast("⚠️ No se pudo comprobar actualización sin conexión");
+      showToast("⚠️ No se pudo comprobar sin conexión");
     }
   };
 
-  dom.btnOpenAudio.onclick = () => dom.fileInputAudio.click();
   dom.dropzone.onclick = (e) => {
     if (e.target.id === "btnHomeImportJson") return;
     dom.fileInputAudio.click();
@@ -2090,6 +2666,7 @@ function setupEventListeners() {
         : null;
       loadAudioFile(file, file.name, pendingClips);
     }
+    e.target.value = "";
   };
 
   dom.dropzone.addEventListener("dragover", (e) => {
@@ -2104,16 +2681,17 @@ function setupEventListeners() {
     if (file) loadAudioFile(file, file.name);
   });
 
+  // Controles de reproducción (iconos)
   dom.btnPlayPause.onclick = () => {
     if (!state.audioBuffer) return;
     if (state.isPlaying) {
       const cur = getCurrentCursorTime();
       stopPlayback(false);
-      state.playOffset = cur;
+      state.playStartOffset = cur;
       drawWaveform();
       updateTimeDisplay();
     } else {
-      playRange(state.playOffset, null);
+      playRange(state.playStartOffset, null);
     }
   };
 
@@ -2127,9 +2705,9 @@ function setupEventListeners() {
   dom.btnSplitAtCursor.onclick = () => {
     if (!state.audioBuffer) return;
     const cursor = Number(getCurrentCursorTime().toFixed(2));
-    const target = state.clips.find(c => cursor > c.start + 0.15 && cursor < c.end - 0.15);
+    const target = state.clips.find(c => cursor > c.start + 0.1 && cursor < c.end - 0.1);
     if (!target) {
-      showToast("⚠️ Coloca el cursor rojo dentro de un corte existente para dividirlo");
+      showToast("⚠️ Coloca el cursor rojo dentro de un corte para dividirlo");
       return;
     }
     const origEnd = target.end;
@@ -2137,7 +2715,7 @@ function setupEventListeners() {
 
     const newClip = {
       id: "clip_" + Date.now(),
-      name: target.name + " (Parte 2)",
+      name: target.name + " (2)",
       start: cursor,
       end: origEnd,
       color: CLIP_COLORS[state.clips.length % CLIP_COLORS.length]
@@ -2147,13 +2725,34 @@ function setupEventListeners() {
     state.selectedClipId = newClip.id;
     renderClipsList();
     drawWaveform();
-    showToast("✂️ Corte dividido en dos partes");
+    showToast("✂️ Corte dividido");
   };
 
-  dom.zoomSlider.oninput = (e) => {
-    state.zoom = parseFloat(e.target.value);
-    dom.zoomLabel.textContent = state.zoom + "x";
+  dom.btnResetZoom.onclick = () => {
+    if (!state.audioBuffer) return;
+    state.zoom = 1;
+    state.viewStart = 0;
+    state.focusedClipId = null;
+    dom.waveZoomBadge.textContent = "1.0x";
+    renderClipsList();
     drawWaveform();
+  };
+
+  // Barra de velocidad 0.25x a 16x
+  dom.speedSlider.oninput = (e) => {
+    const speed = sliderToSpeed(parseFloat(e.target.value));
+    setPlaybackSpeed(speed);
+  };
+
+  dom.speedLabel.onclick = () => {
+    dom.speedSlider.value = String(speedToSlider(1.0));
+    setPlaybackSpeed(1.0);
+  };
+
+  // Panel desplegable de detección automática
+  dom.detectorToggle.onclick = () => {
+    const isOpen = dom.detectorBody.classList.toggle("open");
+    dom.detectorChevron.textContent = isOpen ? "▲" : "▼";
   };
 
   dom.silenceThreshold.oninput = (e) => {
@@ -2179,32 +2778,18 @@ function setupEventListeners() {
   dom.btnClearClips.onclick = () => {
     state.clips = [];
     state.selectedClipId = null;
+    state.focusedClipId = null;
     renderClipsList();
     drawWaveform();
   };
 
   dom.btnAddManualClip.onclick = () => {
     if (!state.audioBuffer) return;
-    const start = Number(getCurrentCursorTime().toFixed(2));
-    const end = Number(Math.min(state.audioBuffer.duration, start + 15).toFixed(2));
-    const idx = state.clips.length + 1;
-    const clip = {
-      id: "clip_" + Date.now(),
-      name: `Canción ${String(idx).padStart(2, "0")}`,
-      start,
-      end,
-      color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
-    };
-    state.clips.push(clip);
-    sortClipsChronologically();
-    state.selectedClipId = clip.id;
-    renderClipsList();
-    drawWaveform();
+    addClipAtTime(getCurrentCursorTime());
   };
 
   dom.btnExportAllMp3.onclick = exportAllClipsMp3;
   dom.btnSaveProject.onclick = saveCurrentProject;
-  dom.btnOpenProjects.onclick = openProjectsModal;
   dom.btnCloseProjectsModal.onclick = () => dom.projectsModal.classList.remove("open");
   dom.btnExportJson.onclick = exportProjectDefinitionJson;
   dom.btnImportJson.onclick = () => dom.fileInputJson.click();
@@ -2221,22 +2806,13 @@ function setupEventListeners() {
     state.deferredInstallPrompt = e;
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
     if (!isStandalone) {
-      dom.btnInstallApp.style.display = "inline-flex";
+      dom.menuInstallApp.style.display = "flex";
     }
   });
 
-  dom.btnInstallApp.onclick = () => {
-    if (!state.deferredInstallPrompt) return;
-    state.deferredInstallPrompt.prompt();
-    state.deferredInstallPrompt.userChoice.finally(() => {
-      state.deferredInstallPrompt = null;
-      dom.btnInstallApp.style.display = "none";
-    });
-  };
-
   window.addEventListener("appinstalled", () => {
     state.deferredInstallPrompt = null;
-    dom.btnInstallApp.style.display = "none";
+    dom.menuInstallApp.style.display = "none";
     showToast("✅ SongSplitr instalada correctamente");
   });
 
@@ -2254,24 +2830,17 @@ function setupEventListeners() {
 }
 
 function bootApp() {
-  // 1. Persistencia de almacenamiento sin bloquear
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persist().catch(() => {});
   }
 
-  // 2. Leer ajustes locales
   loadSettingsFromLocalStorage();
   setupEventListeners();
-
-  // 3. Pintar datos locales (proyectos guardados en IndexedDB)
   refreshHomeProjects();
-
-  // 4. Estado de red
   updateNetworkBadge();
 
-  // Ocultar botón instalar si ya corre en standalone
   if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
-    dom.btnInstallApp.style.display = "none";
+    dom.menuInstallApp.style.display = "none";
   }
 }
 
@@ -2281,7 +2850,6 @@ if (document.readyState === "loading") {
   bootApp();
 }
 
-// Registrar Service Worker en load
 window.addEventListener("load", () => {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
