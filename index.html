@@ -1177,7 +1177,8 @@
     <span id="netStatusBadge" class="status-pill">● Online</span>
     <button id="btnMainMenu" class="menu-btn" aria-haspopup="true" aria-expanded="false">☰ Menú</button>
     <div id="mainDropdown" class="dropdown-menu" role="menu">
-      <button type="button" class="dropdown-item" id="menuOpenAudio"><span>📂 Abrir audio</span></button>
+      <button type="button" class="dropdown-item" id="menuOpenAudio"><span>📂 Abrir audio(s)</span></button>
+      <button type="button" class="dropdown-item" id="menuAppendAudio"><span>➕ Unificar audio(s) al actual</span></button>
       <button type="button" class="dropdown-item" id="menuOpenProjects"><span>🗂️ Mis proyectos</span></button>
       <button type="button" class="dropdown-item highlight" id="menuInstallApp" style="display:none;"><span>📲 Instalar App</span></button>
 
@@ -1209,7 +1210,8 @@
       <div class="dropdown-divider"></div>
       <button type="button" class="dropdown-item" id="menuOpenHelp"><span>❓ Ayuda e instrucciones</span></button>
     </div>
-    <input type="file" id="fileInputAudio" accept="audio/*" hidden />
+    <input type="file" id="fileInputAudio" accept="audio/*" multiple hidden />
+    <input type="file" id="fileInputAppendAudio" accept="audio/*" multiple hidden />
     <input type="file" id="fileInputJson" accept=".json,application/json" hidden />
   </div>
 </header>
@@ -1378,6 +1380,7 @@
         <div class="panel-title">🎵 Canciones (<span id="clipCount">0</span>) <span class="badge" id="audioInfoBadge" style="text-transform:none; font-weight:500;">Sin audio</span></div>
         <div class="toolbar-group">
           <button id="btnOpenSetlistModal" style="padding:5px 8px; font-size:0.78rem;" title="Pegar lista de títulos para renombrar en bloque">📋 Setlist</button>
+          <button id="btnAppendAudioQuick" style="padding:5px 8px; font-size:0.78rem;" title="Añadir uno o varios audios unificados al final del actual">🔗+ Audio</button>
           <button id="btnAddManualClip" style="padding:5px 8px; font-size:0.78rem;">➕ Corte</button>
           <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 5px 7px; border-radius: 7px; font-size: 0.78rem;">
             <option value="128">128k</option>
@@ -1503,7 +1506,7 @@
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.6.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.7.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
@@ -1519,7 +1522,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
@@ -2129,7 +2132,10 @@ const dom = {
   recentHomeList: document.getElementById("recentHomeList"),
   workspace: document.getElementById("workspace"),
   fileInputAudio: document.getElementById("fileInputAudio"),
+  fileInputAppendAudio: document.getElementById("fileInputAppendAudio"),
   fileInputJson: document.getElementById("fileInputJson"),
+  menuAppendAudio: document.getElementById("menuAppendAudio"),
+  btnAppendAudioQuick: document.getElementById("btnAppendAudioQuick"),
   btnImportJson: document.getElementById("btnImportJson"),
   btnHomeImportJson: document.getElementById("btnHomeImportJson"),
   btnSaveProject: document.getElementById("btnSaveProject"),
@@ -2545,20 +2551,71 @@ function setPlaybackSpeed(speed) {
  * 5. CARGA Y DECODIFICACIÓN DE AUDIO
  * ============================================================================
  */
-async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
+function resampleChannelLinear(input, inRate, outRate) {
+  if (inRate === outRate) return input;
+  const ratio = inRate / outRate;
+  const outLen = Math.max(1, Math.round(input.length / ratio));
+  const out = new Float32Array(outLen);
+  for (let i = 0; i < outLen; i++) {
+    const pos = i * ratio;
+    const idx = Math.floor(pos);
+    const frac = pos - idx;
+    const v0 = input[idx] || 0;
+    const v1 = input[idx + 1] !== undefined ? input[idx + 1] : v0;
+    out[i] = v0 + frac * (v1 - v0);
+  }
+  return out;
+}
+
+function concatAudioBuffers(buffers, ctx) {
+  if (buffers.length === 1) return buffers[0];
+  const targetSr = buffers[0].sampleRate;
+  const targetCh = Math.max(...buffers.map(b => b.numberOfChannels));
+  const resampled = buffers.map(buf => {
+    const channels = [];
+    for (let ch = 0; ch < targetCh; ch++) {
+      const src = buf.getChannelData(Math.min(ch, buf.numberOfChannels - 1));
+      channels.push(resampleChannelLinear(src, buf.sampleRate, targetSr));
+    }
+    return channels;
+  });
+  const totalLen = resampled.reduce((sum, chs) => sum + chs[0].length, 0);
+  const outBuf = ctx.createBuffer(targetCh, totalLen, targetSr);
+  for (let ch = 0; ch < targetCh; ch++) {
+    const dst = outBuf.getChannelData(ch);
+    let offset = 0;
+    for (const chs of resampled) {
+      dst.set(chs[ch], offset);
+      offset += chs[ch].length;
+    }
+  }
+  return outBuf;
+}
+
+async function loadAudioFiles(fileList, existingProject = null) {
+  const files = Array.from(fileList || []);
+  if (files.length === 0) return;
   try {
     stopPlayback();
-    showToast("⏳ Decodificando audio...");
+    showToast(files.length > 1 ? `⏳ Decodificando y unificando ${files.length} audios...` : "⏳ Decodificando audio...");
 
     ensureAudioContextAndEq();
     applyEqToAudioNodes();
 
-    const arrayBuffer = await fileOrBlob.arrayBuffer();
-    const audioBuffer = await state.audioCtx.decodeAudioData(arrayBuffer);
+    const decoded = [];
+    for (const f of files) {
+      const ab = await f.arrayBuffer();
+      const buf = await state.audioCtx.decodeAudioData(ab);
+      decoded.push({ file: f, buf });
+    }
 
-    state.audioBlob = fileOrBlob;
-    state.audioBuffer = audioBuffer;
-    state.audioFileName = fileName;
+    const mergedBuffer = concatAudioBuffers(decoded.map(d => d.buf), state.audioCtx);
+    const firstName = files[0].name;
+    const labelName = files.length > 1 ? `${firstName} (+${files.length - 1} unificados)` : firstName;
+
+    state.audioBlob = files[0];
+    state.audioBuffer = mergedBuffer;
+    state.audioFileName = labelName;
     state.playStartOffset = 0;
     state.zoom = 1;
     state.viewStart = 0;
@@ -2566,7 +2623,7 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     state.undoStack = [];
     updateUndoUI();
 
-    computeWaveformPeaks(audioBuffer);
+    computeWaveformPeaks(mergedBuffer);
 
     if (existingProject) {
       state.projectId = existingProject.id;
@@ -2577,13 +2634,30 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
       state.selectedClipId = state.clips[0]?.id || null;
     } else {
       state.projectId = "proj_" + Date.now();
-      state.projectName = fileName.replace(/\.[^/.]+$/, "");
-      state.clips = [];
-      state.selectedClipId = null;
+      state.projectName = firstName.replace(/\.[^/.]+$/, "");
+      if (files.length > 1) {
+        let curSec = 0;
+        state.clips = decoded.map((d, i) => {
+          const start = Number(curSec.toFixed(2));
+          const end = Number((curSec + d.buf.duration).toFixed(2));
+          curSec += d.buf.duration;
+          return {
+            id: "clip_" + Date.now() + "_" + i,
+            name: d.file.name.replace(/\.[^/.]+$/, ""),
+            start,
+            end,
+            color: CLIP_COLORS[i % CLIP_COLORS.length]
+          };
+        });
+        state.selectedClipId = state.clips[0]?.id || null;
+      } else {
+        state.clips = [];
+        state.selectedClipId = null;
+      }
     }
 
     dom.projectName.value = state.projectName;
-    dom.audioInfoBadge.textContent = `${fileName} • ${formatTime(audioBuffer.duration)}`;
+    dom.audioInfoBadge.textContent = `${labelName} • ${formatTime(mergedBuffer.duration)}`;
     dom.dropzone.style.display = "none";
     dom.recentHomePanel.classList.remove("visible");
     dom.workspace.classList.add("active");
@@ -2591,11 +2665,75 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     renderClipsList();
     drawWaveform();
     updateTimeDisplay();
-    showToast("✅ Audio cargado listo para editar");
+    showToast(files.length > 1 ? `✅ ${files.length} audios unificados` : "✅ Audio cargado listo para editar");
   } catch (err) {
     console.error(err);
     showToast("❌ Error al decodificar el archivo de audio");
   }
+}
+
+async function appendAudioFilesToCurrent(fileList) {
+  const files = Array.from(fileList || []);
+  if (files.length === 0) return;
+  if (!state.audioBuffer) {
+    await loadAudioFiles(files);
+    return;
+  }
+  try {
+    stopPlayback();
+    showToast(`⏳ Añadiendo y unificando ${files.length} audio(s)...`);
+
+    ensureAudioContextAndEq();
+    applyEqToAudioNodes();
+
+    const prevDuration = state.audioBuffer.duration;
+    const decoded = [];
+    for (const f of files) {
+      const ab = await f.arrayBuffer();
+      const buf = await state.audioCtx.decodeAudioData(ab);
+      decoded.push({ file: f, buf });
+    }
+
+    const mergedBuffer = concatAudioBuffers([state.audioBuffer, ...decoded.map(d => d.buf)], state.audioCtx);
+    pushUndoSnapshot();
+
+    let curSec = prevDuration;
+    const addedClips = decoded.map((d, i) => {
+      const start = Number(curSec.toFixed(2));
+      const end = Number((curSec + d.buf.duration).toFixed(2));
+      curSec += d.buf.duration;
+      return {
+        id: "clip_" + Date.now() + "_" + i,
+        name: d.file.name.replace(/\.[^/.]+$/, ""),
+        start,
+        end,
+        color: CLIP_COLORS[(state.clips.length + i) % CLIP_COLORS.length]
+      };
+    });
+
+    state.audioBuffer = mergedBuffer;
+    state.audioFileName = `${state.audioFileName} + ${files.map(f => f.name).join(", ")}`;
+    state.clips = [...state.clips, ...addedClips];
+    state.selectedClipId = addedClips[0]?.id || state.selectedClipId;
+    state.zoom = 1;
+    state.viewStart = 0;
+    state.focusedClipId = null;
+
+    computeWaveformPeaks(mergedBuffer);
+    dom.audioInfoBadge.textContent = `${state.audioFileName} • ${formatTime(mergedBuffer.duration)}`;
+    renderClipsList();
+    drawWaveform();
+    updateTimeDisplay();
+    showToast(`✅ ${files.length} audio(s) unificado(s) al proyecto`);
+  } catch (err) {
+    console.error(err);
+    showToast("❌ Error al unificar los audios adicionales");
+  }
+}
+
+async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
+  const file = fileOrBlob instanceof File ? fileOrBlob : new File([fileOrBlob], fileName, { type: fileOrBlob.type || "audio/mpeg" });
+  await loadAudioFiles([file], existingProject);
 }
 
 function computeWaveformPeaks(audioBuffer) {
@@ -3896,13 +4034,25 @@ function setupEventListeners() {
     dom.fileInputAudio.click();
   };
 
+  dom.menuAppendAudio.onclick = () => {
+    closeDropdownMenu();
+    dom.fileInputAppendAudio.click();
+  };
+  dom.btnAppendAudioQuick.onclick = () => dom.fileInputAppendAudio.click();
+
+  dom.fileInputAppendAudio.onchange = (e) => {
+    const files = e.target.files;
+    if (files && files.length > 0) appendAudioFilesToCurrent(files);
+    e.target.value = "";
+  };
+
   dom.fileInputAudio.onchange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
+    const files = e.target.files;
+    if (files && files.length > 0) {
       const pendingClips = !state.audioBuffer && state.clips.length > 0
         ? { id: "proj_" + Date.now(), name: state.projectName, clips: state.clips }
         : null;
-      loadAudioFile(file, file.name, pendingClips);
+      loadAudioFiles(files, pendingClips);
     }
     e.target.value = "";
   };
@@ -3915,8 +4065,8 @@ function setupEventListeners() {
   dom.dropzone.addEventListener("drop", (e) => {
     e.preventDefault();
     dom.dropzone.classList.remove("dragover");
-    const file = e.dataTransfer.files?.[0];
-    if (file) loadAudioFile(file, file.name);
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) loadAudioFiles(files);
   });
 
   dom.btnPlayPause.onclick = () => {

@@ -1,4 +1,4 @@
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const CACHE_NAME = 'songsplitr-v' + APP_VERSION;
 
 const CORE_ASSETS = [
