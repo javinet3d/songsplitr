@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1115" />
-  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de canciones y exportación a MP3 offline." />
+  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de canciones, ecualizador de 6 bandas y exportación a MP3 offline." />
   <title>SongSplitr — Cortador y Divisor de Canciones Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='11' y='24' width='4' height='16' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='4' height='32' rx='2' fill='%23fff'/%3E%3Crect x='25' y='20' width='4' height='24' rx='2' fill='%23fff'/%3E%3Crect x='35' y='14' width='4' height='36' rx='2' fill='%237dd3fc'/%3E%3Crect x='42' y='21' width='4' height='22' rx='2' fill='%237dd3fc'/%3E%3Crect x='49' y='25' width='4' height='14' rx='2' fill='%237dd3fc'/%3E%3Crect x='31' y='10' width='2.5' height='44' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -211,7 +211,6 @@
       margin: 4px 4px;
     }
 
-    /* Bloque de Proyecto Actual dentro del Menú */
     .menu-project-box {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -340,6 +339,12 @@
       width: 17px;
       height: 17px;
       fill: currentColor;
+    }
+
+    button.icon-only.eq-active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--accent);
+      color: #60a5fa;
     }
 
     .undo-badge {
@@ -533,6 +538,98 @@
       min-width: 42px;
       text-align: right;
       cursor: pointer;
+    }
+
+    /* Pequeño Ecualizador Gráfico de 6 Bandas (Previsualización Global) */
+    .eq-drawer {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .eq-drawer.open {
+      display: flex;
+    }
+
+    .eq-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .eq-header strong {
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .eq-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .eq-actions button {
+      padding: 3px 8px;
+      font-size: 0.72rem;
+    }
+
+    .eq-bands-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .eq-band {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .eq-gain-val {
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .eq-slider-wrap {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .eq-band input[type="range"] {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: 18px;
+      height: 72px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .eq-freq-label {
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     /* Waveform Viewport */
@@ -1009,6 +1106,10 @@
           <button id="btnResetZoom" class="icon-only" title="Ver onda completa (Zoom 1x)" aria-label="Restablecer zoom">
             <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
           </button>
+          <!-- Ecualizador Gráfico 6 Bandas (solo icono) -->
+          <button id="btnToggleEq" class="icon-only" title="Ecualizador gráfico de 6 bandas (previsualización global)" aria-label="Ecualizador de 6 bandas">
+            <svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg>
+          </button>
 
           <div class="time-display" id="timeDisplay">00:00.00 / 00:00.00</div>
           <div class="db-meter" id="cursorDbDisplay" title="Nivel de volumen (dB) en el punto del cursor rojo">-∞ dB</div>
@@ -1021,6 +1122,23 @@
             <input type="range" id="speedSlider" min="0" max="100" step="0.5" value="33.33" />
             <span class="speed-val" id="speedLabel" title="Clic para restablecer a 1.00x">1.00x</span>
           </div>
+        </div>
+      </div>
+
+      <!-- Panel Compacto de Ecualizador Gráfico de 6 Bandas -->
+      <div class="eq-drawer" id="eqDrawer">
+        <div class="eq-header">
+          <strong>🎛️ Ecualizador de Previsualización (6 bandas)</strong>
+          <div class="eq-actions">
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--text-main);">
+              <input type="checkbox" id="eqEnabled" checked style="accent-color:var(--accent);" />
+              <span>Activo</span>
+            </label>
+            <button type="button" id="btnResetEq" title="Poner todas las bandas a 0 dB">Plano (0 dB)</button>
+          </div>
+        </div>
+        <div class="eq-bands-grid" id="eqBandsGrid">
+          <!-- Generado por JS -->
         </div>
       </div>
 
@@ -1136,8 +1254,9 @@
       </div>
 
       <div class="help-section">
-        <h4>2. Gestos en la forma de onda y edición</h4>
+        <h4>2. Ecualizador de Previsualización y Gestos</h4>
         <ul>
+          <li><strong>Ecualizador gráfico de 6 bandas (🎛️):</strong> Ajusta graves, medios y agudos (60 Hz, 230 Hz, 910 Hz, 3 kHz, 8 kHz, 14 kHz) entre -12 dB y +12 dB. Se guarda localmente y se aplica automáticamente en tiempo real a todas las grabaciones que reproduzcas (sin alterar el archivo MP3 exportado).</li>
           <li><strong>Clic / toque corto:</strong> Desplaza el cursor rojo de reproducción a ese punto y muestra sus <strong>dB</strong>.</li>
           <li><strong>Pulsación prolongada (o clic derecho en PC):</strong> Crea una nueva marca/canción en esa posición.</li>
           <li><strong>Arrastrar borde izquierdo/derecho de un bloque:</strong> Ajusta el inicio o fin con precisión.</li>
@@ -1156,7 +1275,7 @@
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.3.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.4.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
@@ -1172,7 +1291,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
@@ -1457,10 +1576,19 @@ const ProjectDB = (() => {
 
 /**
  * ============================================================================
- * 3. ESTADO GLOBAL Y PILA DE DESHACER (10 PASOS)
+ * 3. ESTADO GLOBAL, PILA DE DESHACER Y ECUALIZADOR DE 6 BANDAS
  * ============================================================================
  */
 const MAX_UNDO_STEPS = 10;
+
+const EQ_BANDS_CONFIG = [
+  { freq: 60, label: "60Hz", type: "lowshelf", q: 0.7 },
+  { freq: 230, label: "230Hz", type: "peaking", q: 1.1 },
+  { freq: 910, label: "910Hz", type: "peaking", q: 1.1 },
+  { freq: 3000, label: "3kHz", type: "peaking", q: 1.1 },
+  { freq: 8000, label: "8kHz", type: "peaking", q: 1.1 },
+  { freq: 14000, label: "14kHz", type: "highshelf", q: 0.7 }
+];
 
 const state = {
   projectId: null,
@@ -1470,13 +1598,16 @@ const state = {
   audioBuffer: null,
   peaks: null,
   clips: [],
-  undoStack: [], // Hasta 10 instantáneas de state.clips
+  undoStack: [],
   selectedClipId: null,
   focusedClipId: null,
   zoom: 1,
   viewStart: 0,
   playbackRate: 1,
   uiScale: 1,
+  eqEnabled: true,
+  eqGains: [0, 0, 0, 0, 0, 0], // Ganancia en dB (-12 a +12) para cada una de las 6 bandas
+  eqFilters: [],
   isPlaying: false,
   playStartAudioTime: 0,
   playStartOffset: 0,
@@ -1525,6 +1656,11 @@ const dom = {
   btnUndo: document.getElementById("btnUndo"),
   undoBadge: document.getElementById("undoBadge"),
   btnResetZoom: document.getElementById("btnResetZoom"),
+  btnToggleEq: document.getElementById("btnToggleEq"),
+  eqDrawer: document.getElementById("eqDrawer"),
+  eqEnabled: document.getElementById("eqEnabled"),
+  btnResetEq: document.getElementById("btnResetEq"),
+  eqBandsGrid: document.getElementById("eqBandsGrid"),
   timeDisplay: document.getElementById("timeDisplay"),
   cursorDbDisplay: document.getElementById("cursorDbDisplay"),
   speedSlider: document.getElementById("speedSlider"),
@@ -1567,6 +1703,86 @@ const dom = {
   swVersionWarning: document.getElementById("swVersionWarning"),
   toast: document.getElementById("toast")
 };
+
+/* Inicializar UI e interfaz Web Audio del Ecualizador de 6 Bandas */
+function buildEqUI() {
+  dom.eqBandsGrid.innerHTML = "";
+  EQ_BANDS_CONFIG.forEach((band, idx) => {
+    const col = document.createElement("div");
+    col.className = "eq-band";
+    const gain = state.eqGains[idx] || 0;
+    col.innerHTML = `
+      <span class="eq-gain-val" id="eqVal_${idx}">${gain > 0 ? "+" + gain : gain}dB</span>
+      <div class="eq-slider-wrap">
+        <input type="range" id="eqSlider_${idx}" min="-12" max="12" step="0.5" value="${gain}" aria-label="Banda ${band.label}" />
+      </div>
+      <span class="eq-freq-label">${band.label}</span>
+    `;
+    const slider = col.querySelector("input");
+    const valEl = col.querySelector(".eq-gain-val");
+    slider.addEventListener("input", (e) => {
+      const g = parseFloat(e.target.value);
+      state.eqGains[idx] = g;
+      valEl.textContent = (g > 0 ? "+" + g : g) + "dB";
+      applyEqToAudioNodes();
+      updateEqButtonState();
+      saveSettingsToLocalStorage();
+    });
+    slider.addEventListener("dblclick", () => {
+      state.eqGains[idx] = 0;
+      slider.value = "0";
+      valEl.textContent = "0dB";
+      applyEqToAudioNodes();
+      updateEqButtonState();
+      saveSettingsToLocalStorage();
+    });
+    dom.eqBandsGrid.appendChild(col);
+  });
+}
+
+function ensureAudioContextAndEq() {
+  if (!state.audioCtx) {
+    state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (state.eqFilters.length === 0) {
+    state.eqFilters = EQ_BANDS_CONFIG.map((band, idx) => {
+      const filter = state.audioCtx.createBiquadFilter();
+      filter.type = band.type;
+      filter.frequency.value = band.freq;
+      filter.Q.value = band.q;
+      filter.gain.value = state.eqEnabled ? (state.eqGains[idx] || 0) : 0;
+      return filter;
+    });
+    // Encadenar filtros en serie -> destino
+    for (let i = 0; i < state.eqFilters.length - 1; i++) {
+      state.eqFilters[i].connect(state.eqFilters[i + 1]);
+    }
+    state.eqFilters[state.eqFilters.length - 1].connect(state.audioCtx.destination);
+  }
+}
+
+function applyEqToAudioNodes() {
+  if (!state.audioCtx || state.eqFilters.length === 0) return;
+  const now = state.audioCtx.currentTime;
+  state.eqFilters.forEach((filter, idx) => {
+    const targetGain = state.eqEnabled ? (state.eqGains[idx] || 0) : 0;
+    try {
+      filter.gain.setTargetAtTime(targetGain, now, 0.015);
+    } catch (_) {
+      filter.gain.value = targetGain;
+    }
+  });
+}
+
+function updateEqButtonState() {
+  const hasModification = state.eqEnabled && state.eqGains.some(g => Math.abs(g) > 0.05);
+  const isOpen = dom.eqDrawer.classList.contains("open");
+  if (hasModification || isOpen) {
+    dom.btnToggleEq.classList.add("eq-active");
+  } else {
+    dom.btnToggleEq.classList.remove("eq-active");
+  }
+}
 
 function pushUndoSnapshot() {
   const snapshot = JSON.parse(JSON.stringify(state.clips));
@@ -1696,7 +1912,9 @@ function saveSettingsToLocalStorage() {
       minTrack: dom.minTrackDuration.value,
       padding: dom.trackPadding.value,
       bitrate: dom.mp3Bitrate.value,
-      uiScale: state.uiScale
+      uiScale: state.uiScale,
+      eqEnabled: state.eqEnabled,
+      eqGains: state.eqGains
     };
     localStorage.setItem("songsplitr_settings", JSON.stringify(settings));
   } catch (_) {}
@@ -1734,6 +1952,13 @@ function loadSettingsFromLocalStorage() {
     }
     if (s.uiScale) {
       applyUiScale(parseFloat(s.uiScale));
+    }
+    if (typeof s.eqEnabled === "boolean") {
+      state.eqEnabled = s.eqEnabled;
+      dom.eqEnabled.checked = s.eqEnabled;
+    }
+    if (Array.isArray(s.eqGains) && s.eqGains.length === 6) {
+      state.eqGains = s.eqGains.map(v => Math.max(-12, Math.min(12, Number(v) || 0)));
     }
     updateDetectionModeUI();
   } catch (_) {}
@@ -1786,9 +2011,8 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     stopPlayback();
     showToast("⏳ Decodificando audio...");
 
-    if (!state.audioCtx) {
-      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
+    ensureAudioContextAndEq();
+    applyEqToAudioNodes();
 
     const arrayBuffer = await fileOrBlob.arrayBuffer();
     const audioBuffer = await state.audioCtx.decodeAudioData(arrayBuffer);
@@ -1871,7 +2095,6 @@ function detectSongsAuto() {
   const data = state.audioBuffer.getChannelData(0);
   const duration = state.audioBuffer.duration;
 
-  // Analizar envolvente RMS en ventanas de 20 ms
   const winSec = 0.02;
   const windowSize = Math.floor(sr * winSec);
   const totalWindows = Math.floor(data.length / windowSize);
@@ -1891,8 +2114,6 @@ function detectSongsAuto() {
   const detectedClips = [];
 
   if (mode === "sound") {
-    // MODO 2: Detectar regiones continuas de sonido por encima del umbral durante >= minTrackSec,
-    // terminando exactamente cuando cae por debajo del umbral (silencio).
     let soundStart = null;
     for (let w = 0; w <= totalWindows; w++) {
       const active = w < totalWindows ? isAboveThreshold[w] === 1 : false;
@@ -1919,7 +2140,6 @@ function detectSongsAuto() {
       }
     }
   } else {
-    // MODO 1: Dividir por pausas de silencio que duren al menos minSilenceSec
     const minSilentWindows = Math.ceil(minSilenceSec / winSec);
     const silences = [];
     let silentStart = null;
@@ -2380,7 +2600,7 @@ function sortClipsChronologically() {
 
 /**
  * ============================================================================
- * 8. REPRODUCCIÓN Y MARCADOR DE DECIBELIOS EN TIEMPO REAL
+ * 8. REPRODUCCIÓN CON ECUALIZADOR DE 6 BANDAS Y MARCADOR DE DECIBELIOS
  * ============================================================================
  */
 function updatePlayPauseIcon() {
@@ -2392,14 +2612,22 @@ function playRange(startSec, endSec = null) {
   if (!state.audioBuffer) return;
   stopPlayback(false);
 
+  ensureAudioContextAndEq();
   if (state.audioCtx.state === "suspended") {
     state.audioCtx.resume().catch(() => {});
   }
+  applyEqToAudioNodes();
 
   const source = state.audioCtx.createBufferSource();
   source.buffer = state.audioBuffer;
   source.playbackRate.value = state.playbackRate;
-  source.connect(state.audioCtx.destination);
+
+  // Conectar fuente -> cadena de ecualizador de 6 bandas -> salida
+  if (state.eqFilters.length > 0) {
+    source.connect(state.eqFilters[0]);
+  } else {
+    source.connect(state.audioCtx.destination);
+  }
 
   const durationToPlay = endSec !== null
     ? Math.max(0.05, endSec - startSec)
@@ -2975,6 +3203,32 @@ function setupEventListeners() {
     drawWaveform();
   };
 
+  // Ecualizador de 6 bandas
+  dom.btnToggleEq.onclick = () => {
+    dom.eqDrawer.classList.toggle("open");
+    updateEqButtonState();
+  };
+
+  dom.eqEnabled.onchange = (e) => {
+    state.eqEnabled = e.target.checked;
+    applyEqToAudioNodes();
+    updateEqButtonState();
+    saveSettingsToLocalStorage();
+  };
+
+  dom.btnResetEq.onclick = () => {
+    state.eqGains = [0, 0, 0, 0, 0, 0];
+    EQ_BANDS_CONFIG.forEach((_, idx) => {
+      const s = document.getElementById(`eqSlider_${idx}`);
+      const v = document.getElementById(`eqVal_${idx}`);
+      if (s) s.value = "0";
+      if (v) v.textContent = "0dB";
+    });
+    applyEqToAudioNodes();
+    updateEqButtonState();
+    saveSettingsToLocalStorage();
+  };
+
   dom.speedSlider.oninput = (e) => {
     const speed = sliderToSpeed(parseFloat(e.target.value));
     setPlaybackSpeed(speed);
@@ -3089,6 +3343,8 @@ function bootApp() {
   }
 
   loadSettingsFromLocalStorage();
+  buildEqUI();
+  updateEqButtonState();
   setupEventListeners();
   refreshHomeProjects();
   updateNetworkBadge();
