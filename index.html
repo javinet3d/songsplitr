@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1115" />
-  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática de canciones, ecualizador de 6 bandas y exportación a MP3 offline." />
+  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática, EQ 6 bandas, setlist, ID3, fades, normalización y exportación ZIP/MP3 offline." />
   <title>SongSplitr — Cortador y Divisor de Canciones Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='11' y='24' width='4' height='16' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='4' height='32' rx='2' fill='%23fff'/%3E%3Crect x='25' y='20' width='4' height='24' rx='2' fill='%23fff'/%3E%3Crect x='35' y='14' width='4' height='36' rx='2' fill='%237dd3fc'/%3E%3Crect x='42' y='21' width='4' height='22' rx='2' fill='%237dd3fc'/%3E%3Crect x='49' y='25' width='4' height='14' rx='2' fill='%237dd3fc'/%3E%3Crect x='31' y='10' width='2.5' height='44' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -151,18 +151,18 @@
       position: absolute;
       top: calc(100% + 6px);
       right: 0;
-      width: 285px;
+      width: 295px;
       max-width: calc(100vw - 24px);
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
       padding: 7px;
       display: none;
       flex-direction: column;
       gap: 4px;
       z-index: 60;
-      max-height: 84vh;
+      max-height: 85vh;
       overflow-y: auto;
     }
 
@@ -229,8 +229,14 @@
       color: var(--text-main);
       padding: 6px 8px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
+    }
+
+    .menu-id3-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
     }
 
     .menu-project-grid {
@@ -241,7 +247,7 @@
 
     .menu-project-grid button {
       padding: 6px 4px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .font-size-row {
@@ -328,8 +334,8 @@
     }
 
     button.icon-only {
-      width: 35px;
-      height: 35px;
+      width: 34px;
+      height: 34px;
       padding: 0;
       border-radius: 8px;
       position: relative;
@@ -341,8 +347,8 @@
       fill: currentColor;
     }
 
-    button.icon-only.eq-active {
-      background: rgba(59, 130, 246, 0.22);
+    button.icon-only.toggle-on {
+      background: rgba(59, 130, 246, 0.24);
       border-color: var(--accent);
       color: #60a5fa;
     }
@@ -473,7 +479,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
     }
 
@@ -503,7 +509,7 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: #10b981;
-      min-width: 74px;
+      min-width: 72px;
       text-align: center;
       transition: color 0.1s ease, border-color 0.1s ease;
     }
@@ -516,17 +522,17 @@
     .speed-control {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       font-size: 0.78rem;
       color: var(--text-muted);
       background: var(--bg-card);
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 7px;
       border: 1px solid var(--border);
     }
 
     .speed-control input[type="range"] {
-      width: 90px;
+      width: 85px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -535,12 +541,12 @@
       font-family: ui-monospace, monospace;
       color: #fbbf24;
       font-weight: 700;
-      min-width: 42px;
+      min-width: 40px;
       text-align: right;
       cursor: pointer;
     }
 
-    /* Pequeño Ecualizador Gráfico de 6 Bandas (Previsualización Global) */
+    /* Ecualizador Gráfico de 6 Bandas */
     .eq-drawer {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -568,15 +574,22 @@
 
     .eq-header strong {
       color: var(--text-main);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .eq-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+    }
+
+    .eq-actions label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 600;
     }
 
     .eq-actions button {
@@ -610,7 +623,7 @@
     }
 
     .eq-slider-wrap {
-      height: 76px;
+      height: 74px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -620,7 +633,7 @@
       writing-mode: vertical-lr;
       direction: rtl;
       width: 18px;
-      height: 72px;
+      height: 70px;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -751,12 +764,53 @@
       height: 18px;
     }
 
+    /* Opciones de Masterización / Exportación (Fade In/Out y Normalización) */
+    .export-options-bar {
+      margin-top: 8px;
+      padding: 7px 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .export-opt-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .export-opt-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .export-opt-group select {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+    }
+
     /* Lista de Canciones Compacta */
     .clips-list {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .clip-item {
@@ -766,7 +820,7 @@
       padding: 5px 8px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
@@ -796,33 +850,42 @@
       font-size: 0.82rem;
       font-weight: 600;
       flex: 1;
-      min-width: 90px;
+      min-width: 85px;
     }
 
     .clip-times {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       flex-shrink: 0;
+    }
+
+    .nudge-btn {
+      padding: 2px 4px;
+      font-size: 0.68rem;
+      height: 24px;
+      min-width: 18px;
+      background: var(--bg-app);
+      color: var(--text-muted);
     }
 
     .clip-time-input {
       background: var(--bg-app);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 4px 5px;
+      padding: 3px 4px;
       border-radius: 5px;
-      font-size: 0.76rem;
-      width: 62px;
+      font-size: 0.74rem;
+      width: 56px;
       font-family: ui-monospace, monospace;
       text-align: center;
     }
 
     .clip-duration {
       font-family: ui-monospace, monospace;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
-      width: 56px;
+      width: 52px;
       text-align: right;
       flex-shrink: 0;
     }
@@ -830,14 +893,14 @@
     .clip-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       flex-shrink: 0;
     }
 
     .clip-actions button {
-      padding: 4px 7px;
-      font-size: 0.76rem;
-      height: 27px;
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      height: 26px;
     }
 
     .btn-focus-wave.active-focus {
@@ -846,7 +909,7 @@
       color: #fff;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 820px) {
       .clip-item {
         flex-wrap: wrap;
         padding: 6px 8px;
@@ -915,6 +978,19 @@
       gap: 10px;
       font-size: 0.86rem;
       line-height: 1.48;
+    }
+
+    .setlist-textarea {
+      width: 100%;
+      min-height: 170px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      resize: vertical;
     }
 
     .saved-proj-card {
@@ -1026,9 +1102,13 @@
       <button type="button" class="dropdown-item highlight" id="menuInstallApp" style="display:none;"><span>📲 Instalar App</span></button>
 
       <div class="dropdown-divider"></div>
-      <div class="dropdown-section-title">📁 Proyecto actual</div>
+      <div class="dropdown-section-title">📁 Proyecto y Etiquetas ID3</div>
       <div class="menu-project-box" onclick="event.stopPropagation()">
-        <input type="text" id="projectName" placeholder="Nombre del proyecto" />
+        <input type="text" id="projectName" placeholder="Álbum / Nombre del proyecto" title="Título del proyecto y etiqueta Álbum ID3" />
+        <div class="menu-id3-row">
+          <input type="text" id="metaArtist" placeholder="Artista / Grupo" title="Etiqueta Artista ID3" />
+          <input type="text" id="metaYear" placeholder="Año (ej. 2026)" title="Etiqueta Año ID3" />
+        </div>
         <div class="menu-project-grid">
           <button type="button" id="btnSaveProject" class="success" title="Guardar en este dispositivo">💾 Guardar</button>
           <button type="button" id="btnExportJson" title="Exportar definición JSON">📤 Exportar</button>
@@ -1080,34 +1160,38 @@
     <div class="panel" id="waveformPanel">
       <div class="toolbar">
         <div class="toolbar-group">
-          <!-- Play / Pause (solo icono) -->
+          <!-- Play / Pause -->
           <button id="btnPlayPause" class="primary icon-only" title="Reproducir / Pausar (Espacio)" aria-label="Reproducir o Pausar">
             <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <svg id="iconPause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
           </button>
-          <!-- Stop (solo icono) -->
+          <!-- Stop -->
           <button id="btnStop" class="icon-only" title="Detener y volver al inicio" aria-label="Detener">
             <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
           </button>
-          <!-- Escuchar Corte Activo (solo icono) -->
+          <!-- Escuchar Corte Activo -->
           <button id="btnPlaySelected" class="icon-only" disabled title="Escuchar canción seleccionada" aria-label="Escuchar corte seleccionado">
             <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z"/></svg>
           </button>
-          <!-- Dividir en Cursor (solo icono) -->
+          <!-- Modo Bucle (Loop) sobre corte activo -->
+          <button id="btnLoopSelected" class="icon-only" title="Activar/Desactivar bucle continuo en la canción activa" aria-label="Bucle en canción activa">
+            <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+          </button>
+          <!-- Dividir en Cursor -->
           <button id="btnSplitAtCursor" class="icon-only" title="Dividir corte en la posición del cursor" aria-label="Dividir en cursor">
             <svg viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z"/></svg>
           </button>
-          <!-- Deshacer hasta 10 pasos (solo icono + contador) -->
+          <!-- Deshacer 10 pasos -->
           <button id="btnUndo" class="icon-only" disabled title="Deshacer última edición de cortes (Ctrl+Z, hasta 10 pasos)" aria-label="Deshacer">
             <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
             <span class="undo-badge" id="undoBadge">0</span>
           </button>
-          <!-- Reset Zoom (solo icono) -->
+          <!-- Reset Zoom -->
           <button id="btnResetZoom" class="icon-only" title="Ver onda completa (Zoom 1x)" aria-label="Restablecer zoom">
             <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
           </button>
-          <!-- Ecualizador Gráfico 6 Bandas (solo icono) -->
-          <button id="btnToggleEq" class="icon-only" title="Ecualizador gráfico de 6 bandas (previsualización global)" aria-label="Ecualizador de 6 bandas">
+          <!-- Ecualizador Gráfico 6 Bandas -->
+          <button id="btnToggleEq" class="icon-only" title="Ecualizador gráfico de 6 bandas" aria-label="Ecualizador de 6 bandas">
             <svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg>
           </button>
 
@@ -1128,18 +1212,20 @@
       <!-- Panel Compacto de Ecualizador Gráfico de 6 Bandas -->
       <div class="eq-drawer" id="eqDrawer">
         <div class="eq-header">
-          <strong>🎛️ Ecualizador de Previsualización (6 bandas)</strong>
+          <strong>🎛️ Ecualizador de 6 Bandas</strong>
           <div class="eq-actions">
-            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--text-main);">
+            <label>
               <input type="checkbox" id="eqEnabled" checked style="accent-color:var(--accent);" />
               <span>Activo</span>
+            </label>
+            <label title="Aplica esta curva de ecualización también al generar los MP3">
+              <input type="checkbox" id="eqApplyExport" style="accent-color:var(--green);" />
+              <span>Aplicar al exportar MP3</span>
             </label>
             <button type="button" id="btnResetEq" title="Poner todas las bandas a 0 dB">Plano (0 dB)</button>
           </div>
         </div>
-        <div class="eq-bands-grid" id="eqBandsGrid">
-          <!-- Generado por JS -->
-        </div>
+        <div class="eq-bands-grid" id="eqBandsGrid"></div>
       </div>
 
       <div class="wave-viewport" id="waveViewport">
@@ -1193,19 +1279,41 @@
       </div>
     </div>
 
-    <!-- Lista Compacta de Canciones / Cortes -->
+    <!-- Lista Compacta de Canciones / Cortes y Exportación -->
     <div class="panel">
       <div class="panel-header">
         <div class="panel-title">🎵 Canciones (<span id="clipCount">0</span>) <span class="badge" id="audioInfoBadge" style="text-transform:none; font-weight:500;">Sin audio</span></div>
         <div class="toolbar-group">
-          <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 5px 8px; border-radius: 7px; font-size: 0.78rem;">
+          <button id="btnOpenSetlistModal" style="padding:5px 8px; font-size:0.78rem;" title="Pegar lista de títulos para renombrar en bloque">📋 Setlist</button>
+          <button id="btnAddManualClip" style="padding:5px 8px; font-size:0.78rem;">➕ Corte</button>
+          <select id="mp3Bitrate" style="background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 5px 7px; border-radius: 7px; font-size: 0.78rem;">
             <option value="128">128k</option>
             <option value="192" selected>192k</option>
             <option value="320">320k</option>
           </select>
-          <button id="btnAddManualClip" style="padding:5px 9px; font-size:0.78rem;">➕ Corte</button>
-          <button id="btnExportAllMp3" class="success" disabled style="padding:5px 9px; font-size:0.78rem;">📦 Todo MP3</button>
+          <button id="btnExportAllZip" class="success" disabled style="padding:5px 9px; font-size:0.78rem;" title="Descargar todas las canciones y tracklist.txt en un único archivo .zip">🗜️ ZIP MP3</button>
         </div>
+      </div>
+
+      <!-- Barra compacta de Masterización / Exportación -->
+      <div class="export-options-bar">
+        <div class="export-opt-group">
+          <label title="Iguala el volumen máximo de cada canción a -1.0 dB al exportar">
+            <input type="checkbox" id="optNormalize" checked style="accent-color:var(--green);" />
+            <span>🔊 Normalizar (-1 dB)</span>
+          </label>
+          <label title="Fundido suave de entrada y salida para evitar clics">
+            <span>📉 Fade In/Out:</span>
+            <select id="optFadeSec">
+              <option value="0">0 s (Sin fundido)</option>
+              <option value="0.15">0.15 s</option>
+              <option value="0.3" selected>0.30 s</option>
+              <option value="0.5">0.50 s</option>
+              <option value="1.0">1.00 s</option>
+            </select>
+          </label>
+        </div>
+        <span style="font-size:0.72rem;">Incluye etiquetas ID3 (Título, Artista, Álbum, Año, Pista)</span>
       </div>
 
       <div id="clipsList" class="clips-list">
@@ -1217,6 +1325,26 @@
 
   </div>
 </main>
+
+<!-- Modal Pegar Setlist -->
+<div id="setlistModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📋 Pegar Setlist para Renombrar Pistas</h3>
+      <button id="btnCloseSetlistModal">✖️</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted); font-size:0.82rem;">
+        Escribe o pega los títulos de las canciones (<strong>uno por línea</strong>). Se aplicarán en orden a los cortes actuales (conservando el prefijo si lo tienes configurado).
+      </p>
+      <textarea id="setlistTextarea" class="setlist-textarea" placeholder="Intro&#10;Every You Every Me&#10;Hysteria&#10;Reptilia&#10;..."></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" id="btnCancelSetlist">Cancelar</button>
+        <button type="button" id="btnApplySetlist" class="primary">✅ Aplicar nombres</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Modal de Proyectos Guardados -->
 <div id="projectsModal" class="modal-backdrop">
@@ -1238,44 +1366,40 @@
     </div>
     <div class="modal-body">
       <p>
-        <strong>SongSplitr</strong> permite cargar grabaciones largas (ensayos, conciertos, sesiones o podcasts), dividirlas en canciones individuales de forma automática o visual y exportar cada pista directamente en formato <strong>MP3</strong> sin conexión a internet.
+        <strong>SongSplitr</strong> permite cargar grabaciones largas (ensayos, conciertos, sesiones o podcasts), dividirlas en canciones individuales de forma automática o visual y exportar cada pista directamente en formato <strong>MP3</strong> (individualmente o todas juntas en un <strong>.zip</strong>) sin conexión a internet.
       </p>
 
       <div class="help-section">
-        <h4>1. Modos y Opciones de Detección Automática</h4>
+        <h4>1. Modos de Detección Automática</h4>
         <ul>
-          <li><strong>Modo 1 — Por pausas de silencio:</strong> Divide el audio cada vez que detecta una pausa por debajo del umbral durante al menos el tiempo de <em>Silencio mínimo</em>.</li>
-          <li><strong>Modo 2 — Por actividad sonora:</strong> Detecta el inicio cuando el sonido supera el <em>Umbral (dB)</em> de forma sostenida durante la <em>Duración mínima de canción</em>, y marca el final en cuanto vuelve a caer por debajo del umbral de silencio.</li>
-          <li><strong>Umbral (dB):</strong> Nivel de corte en decibelios. Sitúa el cursor rojo en una pausa y consulta el indicador de <strong>dB</strong> junto al reloj para elegir el valor exacto.</li>
-          <li><strong>Canción mínima (hasta 2:00):</strong> Duración mínima exigida para considerar válido un bloque de audio.</li>
-          <li><strong>Margen / Padding (hasta 5.0 s):</strong> Tiempo extra de silencio que se añade antes del inicio y después del final de cada canción para no cortar ataques ni colas de sonido.</li>
-          <li><strong>Prefijo parametrizable:</strong> Texto opcional que se antepone automáticamente al nombre de todas las canciones generadas (ej. <code>Ensayo 1 - Canción 01</code>).</li>
+          <li><strong>Por pausas de silencio:</strong> Divide el audio cada vez que detecta una pausa por debajo del umbral durante al menos el tiempo de <em>Silencio mínimo</em>.</li>
+          <li><strong>Por actividad sonora:</strong> Detecta el inicio cuando el sonido supera el <em>Umbral (dB)</em> de forma sostenida durante la <em>Duración mínima de canción</em>, y marca el final en cuanto vuelve a caer por debajo del umbral de silencio.</li>
+          <li><strong>Umbral (dB) y medidor en vivo:</strong> Sitúa el cursor rojo en una pausa y consulta el indicador de <strong>dB</strong> junto al reloj para ajustar el umbral exacto.</li>
+          <li><strong>Canción mínima (hasta 2:00) y Margen/Padding (hasta 5.0 s):</strong> Filtra ruidos breves y añade aire antes y después de cada canción.</li>
+          <li><strong>Prefijo parametrizable:</strong> Texto opcional que se antepone automáticamente a todas las canciones generadas.</li>
         </ul>
       </div>
 
       <div class="help-section">
-        <h4>2. Ecualizador de Previsualización y Gestos</h4>
+        <h4>2. Edición Visual, Bucle, Setlist y Ecualizador</h4>
         <ul>
-          <li><strong>Ecualizador gráfico de 6 bandas (🎛️):</strong> Ajusta graves, medios y agudos (60 Hz, 230 Hz, 910 Hz, 3 kHz, 8 kHz, 14 kHz) entre -12 dB y +12 dB. Se guarda localmente y se aplica automáticamente en tiempo real a todas las grabaciones que reproduzcas (sin alterar el archivo MP3 exportado).</li>
-          <li><strong>Clic / toque corto:</strong> Desplaza el cursor rojo de reproducción a ese punto y muestra sus <strong>dB</strong>.</li>
-          <li><strong>Pulsación prolongada (o clic derecho en PC):</strong> Crea una nueva marca/canción en esa posición.</li>
-          <li><strong>Arrastrar borde izquierdo/derecho de un bloque:</strong> Ajusta el inicio o fin con precisión.</li>
-          <li><strong>Deshacer (↩️ hasta 10 pasos / Ctrl+Z):</strong> Revierte cualquier marca añadida, borrada, dividida o redimensionada por error.</li>
-          <li><strong>Pinch con 2 dedos (o rueda del ratón en PC):</strong> Zoom continuo sin límite hacia dentro o fuera.</li>
-          <li><strong>Desplazar 2 dedos (o arrastrar el fondo en PC):</strong> Desplaza horizontalmente la onda cuando hay zoom.</li>
-          <li><strong>Botón 🎯 en cada canción:</strong> Hace zoom automático sobre esa canción y centra el visor de onda en ella.</li>
+          <li><strong>Gestos en la onda:</strong> Clic corto mueve el cursor; pulsación prolongada (o clic derecho) añade marca; arrastrar bordes redimensiona; pinch/rueda hace zoom ilimitado; 2 dedos/arrastre desplaza la onda.</li>
+          <li><strong>Unir cortes (🔗) y ajuste fino (-/+ 0.1s):</strong> Fusiona dos pistas contiguas con el botón <strong>🔗</strong> entre filas o ajusta tiempos décima a décima.</li>
+          <li><strong>Modo Bucle (🔁) y Enfoque (🎯):</strong> Repite en bucle la canción seleccionada para ensayar pasajes, o pulsa <strong>🎯</strong> para centrar el zoom en ella.</li>
+          <li><strong>Pegar Setlist (📋):</strong> Pega una lista de títulos (uno por línea) para renombrar todas las canciones de golpe.</li>
+          <li><strong>Ecualizador de 6 bandas (🎛️):</strong> Ajusta la previsualización y, si marcas <em>Aplicar al exportar MP3</em>, renderiza también esa ecualización junto con la <strong>Normalización (-1 dB)</strong>, <strong>Fade In/Out</strong> y etiquetas <strong>ID3v2</strong> en el ZIP/MP3 final.</li>
         </ul>
       </div>
 
       <div class="help-section">
         <h4>3. Proyectos e Instalación como App (PWA)</h4>
         <ul>
-          <li>En <strong>☰ Menú</strong> puedes gestionar el <strong>Proyecto actual</strong> (cambiar nombre, guardar localmente en el dispositivo, exportar o importar copias <code>.json</code>), ajustar el tamaño de texto o pulsar <strong>📲 Instalar App</strong>.</li>
+          <li>En <strong>☰ Menú</strong> puedes configurar el nombre del proyecto, Artista y Año (para las etiquetas ID3), guardar en local, exportar/importar <code>.json</code> o instalar la PWA.</li>
         </ul>
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.4.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.5.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
@@ -1291,13 +1415,129 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
 /**
  * ============================================================================
- * 1. CODIFICADOR MP3 PURO EN JAVASCRIPT (MPEG-1 Audio)
+ * 1. EMPAQUETADOR ZIP PURO EN JAVASCRIPT (Sin dependencias externas)
+ * ============================================================================
+ */
+const PureZipBuilder = (() => {
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    crcTable[i] = c;
+  }
+
+  function crc32(uint8) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < uint8.length; i++) {
+      crc = crcTable[(crc ^ uint8[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  return {
+    createZipBlob(entries) {
+      // entries: [{ name: string, data: Uint8Array }]
+      const encoder = new TextEncoder();
+      const fileRecords = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const data = entry.data;
+        const crc = crc32(data);
+
+        // Local file header (30 bytes + name)
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const view = new DataView(localHeader.buffer);
+        view.setUint32(0, 0x04034b50, true); // Local file header signature
+        view.setUint16(4, 20, true);         // Version needed (2.0)
+        view.setUint16(6, 0x0800, true);     // General purpose bit flag (UTF-8)
+        view.setUint16(8, 0, true);          // Compression method: 0 (STORE - MP3 ya está comprimido)
+        view.setUint16(10, 0, true);         // Mod time
+        view.setUint16(12, 0x21, true);      // Mod date
+        view.setUint32(14, crc, true);       // CRC-32
+        view.setUint32(18, data.length, true); // Compressed size
+        view.setUint32(22, data.length, true); // Uncompressed size
+        view.setUint16(26, nameBytes.length, true); // File name length
+        view.setUint16(28, 0, true);         // Extra field length
+        localHeader.set(nameBytes, 30);
+
+        fileRecords.push({
+          nameBytes,
+          data,
+          crc,
+          localHeader,
+          offset
+        });
+
+        offset += localHeader.length + data.length;
+      }
+
+      const centralDirParts = [];
+      let centralDirSize = 0;
+
+      for (const rec of fileRecords) {
+        const cdHeader = new Uint8Array(46 + rec.nameBytes.length);
+        const view = new DataView(cdHeader.buffer);
+        view.setUint32(0, 0x02014b50, true); // Central directory signature
+        view.setUint16(4, 20, true);         // Version made by
+        view.setUint16(6, 20, true);         // Version needed
+        view.setUint16(8, 0x0800, true);     // UTF-8 flag
+        view.setUint16(10, 0, true);         // Compression: STORE
+        view.setUint16(12, 0, true);         // Mod time
+        view.setUint16(14, 0x21, true);      // Mod date
+        view.setUint32(16, rec.crc, true);   // CRC-32
+        view.setUint32(20, rec.data.length, true); // Compressed size
+        view.setUint32(24, rec.data.length, true); // Uncompressed size
+        view.setUint16(28, rec.nameBytes.length, true); // File name length
+        view.setUint16(30, 0, true);         // Extra field length
+        view.setUint16(32, 0, true);         // File comment length
+        view.setUint16(34, 0, true);         // Disk number start
+        view.setUint16(36, 0, true);         // Internal file attributes
+        view.setUint32(38, 0, true);         // External file attributes
+        view.setUint32(42, rec.offset, true); // Relative offset of local header
+        cdHeader.set(rec.nameBytes, 46);
+
+        centralDirParts.push(cdHeader);
+        centralDirSize += cdHeader.length;
+      }
+
+      const eocd = new Uint8Array(22);
+      const eocdView = new DataView(eocd.buffer);
+      eocdView.setUint32(0, 0x06054b50, true); // End of central directory signature
+      eocdView.setUint16(4, 0, true);          // Disk number
+      eocdView.setUint16(6, 0, true);          // Disk with central dir
+      eocdView.setUint16(8, fileRecords.length, true);
+      eocdView.setUint16(10, fileRecords.length, true);
+      eocdView.setUint32(12, centralDirSize, true);
+      eocdView.setUint32(16, offset, true);    // Offset of start of central directory
+      eocdView.setUint16(20, 0, true);         // Comment length
+
+      const allParts = [];
+      for (const rec of fileRecords) {
+        allParts.push(rec.localHeader, rec.data);
+      }
+      for (const cd of centralDirParts) {
+        allParts.push(cd);
+      }
+      allParts.push(eocd);
+
+      return new Blob(allParts, { type: "application/zip" });
+    }
+  };
+})();
+
+/**
+ * ============================================================================
+ * 2. CODIFICADOR MP3 PURO CON ID3v2, NORMALIZACIÓN Y FADE IN/OUT
  * ============================================================================
  */
 const PureMp3Encoder = (() => {
@@ -1318,6 +1558,63 @@ const PureMp3Encoder = (() => {
       result[i] = v0 + frac * (v1 - v0);
     }
     return result;
+  }
+
+  function buildId3v2Tag(meta) {
+    // Construye etiqueta ID3v2.3 UTF-16LE con BOM (FF FE) para compatibilidad universal
+    const frames = [];
+    const addTextFrame = (id, text) => {
+      if (!text) return;
+      const str = String(text);
+      // 1 byte encoding (0x01 = UTF-16 with BOM) + 2 bytes BOM (FF FE) + 2 bytes per char
+      const payload = new Uint8Array(1 + 2 + str.length * 2);
+      payload[0] = 0x01;
+      payload[1] = 0xFF;
+      payload[2] = 0xFE;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        payload[3 + i * 2] = code & 0xFF;
+        payload[3 + i * 2 + 1] = (code >> 8) & 0xFF;
+      }
+      const frame = new Uint8Array(10 + payload.length);
+      for (let i = 0; i < 4; i++) frame[i] = id.charCodeAt(i);
+      const dv = new DataView(frame.buffer);
+      dv.setUint32(4, payload.length, false); // Big-endian size in ID3v2.3
+      dv.setUint16(8, 0, false);
+      frame.set(payload, 10);
+      frames.push(frame);
+    };
+
+    addTextFrame("TIT2", meta.title);
+    addTextFrame("TPE1", meta.artist);
+    addTextFrame("TALB", meta.album);
+    addTextFrame("TYER", meta.year);
+    addTextFrame("TRCK", meta.track);
+
+    if (frames.length === 0) return new Uint8Array(0);
+
+    const totalPayloadSize = frames.reduce((acc, f) => acc + f.length, 0);
+    const header = new Uint8Array(10);
+    header[0] = 0x49; // 'I'
+    header[1] = 0x44; // 'D'
+    header[2] = 0x33; // '3'
+    header[3] = 0x03; // v2.3.0
+    header[4] = 0x00;
+    header[5] = 0x00;
+    // Syncsafe integer (7 bits per byte)
+    header[6] = (totalPayloadSize >>> 21) & 0x7F;
+    header[7] = (totalPayloadSize >>> 14) & 0x7F;
+    header[8] = (totalPayloadSize >>> 7) & 0x7F;
+    header[9] = totalPayloadSize & 0x7F;
+
+    const out = new Uint8Array(10 + totalPayloadSize);
+    out.set(header, 0);
+    let pos = 10;
+    for (const f of frames) {
+      out.set(f, pos);
+      pos += f.length;
+    }
+    return out;
   }
 
   class Mp3StreamEncoder {
@@ -1346,7 +1643,7 @@ const PureMp3Encoder = (() => {
       this.bufOffset = [0, 0];
     }
 
-    encode(leftFloat, rightFloat) {
+    encodeUint8(leftFloat, rightFloat, id3Meta = null) {
       const left = resampleLinear(leftFloat, this.origSampleRate, this.sampleRate);
       const right = this.channels === 2
         ? resampleLinear(rightFloat || leftFloat, this.origSampleRate, this.sampleRate)
@@ -1354,15 +1651,21 @@ const PureMp3Encoder = (() => {
 
       const samplesPerFrame = 1152;
       const totalSamples = left.length;
-      const chunks = [];
       const frameBytes = Math.floor((144 * this.kbps * 1000) / this.sampleRate);
+      const numFrames = Math.ceil(totalSamples / samplesPerFrame);
+      const id3Bytes = id3Meta ? buildId3v2Tag(id3Meta) : new Uint8Array(0);
 
+      const output = new Uint8Array(id3Bytes.length + numFrames * frameBytes);
+      if (id3Bytes.length > 0) output.set(id3Bytes, 0);
+
+      let writePos = id3Bytes.length;
       for (let pos = 0; pos < totalSamples; pos += samplesPerFrame) {
         const frame = this._encodeFrame(left, right, pos, frameBytes);
-        chunks.push(frame);
+        output.set(frame, writePos);
+        writePos += frameBytes;
       }
 
-      return new Blob(chunks, { type: "audio/mpeg" });
+      return output;
     }
 
     _encodeFrame(left, right, offset, frameBytes) {
@@ -1506,22 +1809,106 @@ const PureMp3Encoder = (() => {
   }
 
   return {
-    encodeAudioBuffer(audioBuffer, startSec, endSec, kbps = 192) {
+    async renderAndEncodeUint8(audioBuffer, startSec, endSec, options) {
+      const {
+        kbps = 192,
+        normalize = true,
+        fadeSec = 0.3,
+        applyEq = false,
+        eqGains = [0, 0, 0, 0, 0, 0],
+        eqBandsConfig = [],
+        id3Meta = null
+      } = options;
+
       const sr = audioBuffer.sampleRate;
       const startSample = Math.max(0, Math.floor(startSec * sr));
       const endSample = Math.min(audioBuffer.length, Math.floor(endSec * sr));
+      const length = Math.max(1, endSample - startSample);
       const channels = audioBuffer.numberOfChannels;
-      const left = audioBuffer.getChannelData(0).subarray(startSample, endSample);
-      const right = channels > 1 ? audioBuffer.getChannelData(1).subarray(startSample, endSample) : null;
+
+      let left = new Float32Array(audioBuffer.getChannelData(0).subarray(startSample, endSample));
+      let right = channels > 1
+        ? new Float32Array(audioBuffer.getChannelData(1).subarray(startSample, endSample))
+        : null;
+
+      // 1. Si está activado "Aplicar al exportar MP3" y hay cambios en el EQ, renderizar con OfflineAudioContext
+      if (applyEq && eqGains.some(g => Math.abs(g) > 0.05) && eqBandsConfig.length === 6) {
+        try {
+          const offlineCtx = new OfflineAudioContext(channels, length, sr);
+          const subBuf = offlineCtx.createBuffer(channels, length, sr);
+          subBuf.copyToChannel(left, 0);
+          if (right) subBuf.copyToChannel(right, 1);
+
+          const src = offlineCtx.createBufferSource();
+          src.buffer = subBuf;
+
+          const filters = eqBandsConfig.map((b, i) => {
+            const f = offlineCtx.createBiquadFilter();
+            f.type = b.type;
+            f.frequency.value = b.freq;
+            f.Q.value = b.q;
+            f.gain.value = eqGains[i] || 0;
+            return f;
+          });
+          src.connect(filters[0]);
+          for (let i = 0; i < filters.length - 1; i++) filters[i].connect(filters[i + 1]);
+          filters[filters.length - 1].connect(offlineCtx.destination);
+          src.start(0);
+
+          const rendered = await offlineCtx.startRendering();
+          left = new Float32Array(rendered.getChannelData(0));
+          if (channels > 1) right = new Float32Array(rendered.getChannelData(1));
+        } catch (err) {
+          console.warn("Fallback sin EQ offline:", err);
+        }
+      }
+
+      // 2. Normalización de pico a -1.0 dB (0.89125)
+      if (normalize) {
+        let peak = 0;
+        for (let i = 0; i < left.length; i++) {
+          const a = Math.abs(left[i]);
+          if (a > peak) peak = a;
+        }
+        if (right) {
+          for (let i = 0; i < right.length; i++) {
+            const a = Math.abs(right[i]);
+            if (a > peak) peak = a;
+          }
+        }
+        if (peak > 1e-4) {
+          const targetPeak = 0.89125; // -1 dBFS
+          const gain = targetPeak / peak;
+          for (let i = 0; i < left.length; i++) left[i] *= gain;
+          if (right) {
+            for (let i = 0; i < right.length; i++) right[i] *= gain;
+          }
+        }
+      }
+
+      // 3. Fade In y Fade Out suave
+      if (fadeSec > 0) {
+        const fadeSamples = Math.min(Math.floor(fadeSec * sr), Math.floor(left.length / 2));
+        for (let i = 0; i < fadeSamples; i++) {
+          const factorIn = i / fadeSamples;
+          left[i] *= factorIn;
+          if (right) right[i] *= factorIn;
+
+          const tailIdx = left.length - 1 - i;
+          left[tailIdx] *= factorIn;
+          if (right) right[tailIdx] *= factorIn;
+        }
+      }
+
       const encoder = new Mp3StreamEncoder(channels, sr, kbps);
-      return encoder.encode(left, right);
+      return encoder.encodeUint8(left, right, id3Meta);
     }
   };
 })();
 
 /**
  * ============================================================================
- * 2. ALMACENAMIENTO LOCAL OFFLINE (IndexedDB + localStorage)
+ * 3. ALMACENAMIENTO LOCAL OFFLINE (IndexedDB + localStorage)
  * ============================================================================
  */
 const ProjectDB = (() => {
@@ -1576,7 +1963,7 @@ const ProjectDB = (() => {
 
 /**
  * ============================================================================
- * 3. ESTADO GLOBAL, PILA DE DESHACER Y ECUALIZADOR DE 6 BANDAS
+ * 4. ESTADO GLOBAL, PILA DE DESHACER Y ECUALIZADOR DE 6 BANDAS
  * ============================================================================
  */
 const MAX_UNDO_STEPS = 10;
@@ -1593,6 +1980,8 @@ const EQ_BANDS_CONFIG = [
 const state = {
   projectId: null,
   projectName: "",
+  metaArtist: "",
+  metaYear: String(new Date().getFullYear()),
   audioFileName: "",
   audioBlob: null,
   audioBuffer: null,
@@ -1601,12 +1990,14 @@ const state = {
   undoStack: [],
   selectedClipId: null,
   focusedClipId: null,
+  loopEnabled: false,
   zoom: 1,
   viewStart: 0,
   playbackRate: 1,
   uiScale: 1,
   eqEnabled: true,
-  eqGains: [0, 0, 0, 0, 0, 0], // Ganancia en dB (-12 a +12) para cada una de las 6 bandas
+  eqApplyExport: false,
+  eqGains: [0, 0, 0, 0, 0, 0],
   eqFilters: [],
   isPlaying: false,
   playStartAudioTime: 0,
@@ -1645,6 +2036,8 @@ const dom = {
   btnSaveProject: document.getElementById("btnSaveProject"),
   btnExportJson: document.getElementById("btnExportJson"),
   projectName: document.getElementById("projectName"),
+  metaArtist: document.getElementById("metaArtist"),
+  metaYear: document.getElementById("metaYear"),
   audioInfoBadge: document.getElementById("audioInfoBadge"),
   waveformPanel: document.getElementById("waveformPanel"),
   btnPlayPause: document.getElementById("btnPlayPause"),
@@ -1652,6 +2045,7 @@ const dom = {
   iconPause: document.getElementById("iconPause"),
   btnStop: document.getElementById("btnStop"),
   btnPlaySelected: document.getElementById("btnPlaySelected"),
+  btnLoopSelected: document.getElementById("btnLoopSelected"),
   btnSplitAtCursor: document.getElementById("btnSplitAtCursor"),
   btnUndo: document.getElementById("btnUndo"),
   undoBadge: document.getElementById("undoBadge"),
@@ -1659,6 +2053,7 @@ const dom = {
   btnToggleEq: document.getElementById("btnToggleEq"),
   eqDrawer: document.getElementById("eqDrawer"),
   eqEnabled: document.getElementById("eqEnabled"),
+  eqApplyExport: document.getElementById("eqApplyExport"),
   btnResetEq: document.getElementById("btnResetEq"),
   eqBandsGrid: document.getElementById("eqBandsGrid"),
   timeDisplay: document.getElementById("timeDisplay"),
@@ -1688,9 +2083,17 @@ const dom = {
   btnClearClips: document.getElementById("btnClearClips"),
   clipsList: document.getElementById("clipsList"),
   clipCount: document.getElementById("clipCount"),
+  btnOpenSetlistModal: document.getElementById("btnOpenSetlistModal"),
   btnAddManualClip: document.getElementById("btnAddManualClip"),
-  btnExportAllMp3: document.getElementById("btnExportAllMp3"),
+  btnExportAllZip: document.getElementById("btnExportAllZip"),
   mp3Bitrate: document.getElementById("mp3Bitrate"),
+  optNormalize: document.getElementById("optNormalize"),
+  optFadeSec: document.getElementById("optFadeSec"),
+  setlistModal: document.getElementById("setlistModal"),
+  btnCloseSetlistModal: document.getElementById("btnCloseSetlistModal"),
+  btnCancelSetlist: document.getElementById("btnCancelSetlist"),
+  btnApplySetlist: document.getElementById("btnApplySetlist"),
+  setlistTextarea: document.getElementById("setlistTextarea"),
   projectsModal: document.getElementById("projectsModal"),
   btnCloseProjectsModal: document.getElementById("btnCloseProjectsModal"),
   savedProjectsList: document.getElementById("savedProjectsList"),
@@ -1704,7 +2107,6 @@ const dom = {
   toast: document.getElementById("toast")
 };
 
-/* Inicializar UI e interfaz Web Audio del Ecualizador de 6 Bandas */
 function buildEqUI() {
   dom.eqBandsGrid.innerHTML = "";
   EQ_BANDS_CONFIG.forEach((band, idx) => {
@@ -1753,7 +2155,6 @@ function ensureAudioContextAndEq() {
       filter.gain.value = state.eqEnabled ? (state.eqGains[idx] || 0) : 0;
       return filter;
     });
-    // Encadenar filtros en serie -> destino
     for (let i = 0; i < state.eqFilters.length - 1; i++) {
       state.eqFilters[i].connect(state.eqFilters[i + 1]);
     }
@@ -1778,9 +2179,9 @@ function updateEqButtonState() {
   const hasModification = state.eqEnabled && state.eqGains.some(g => Math.abs(g) > 0.05);
   const isOpen = dom.eqDrawer.classList.contains("open");
   if (hasModification || isOpen) {
-    dom.btnToggleEq.classList.add("eq-active");
+    dom.btnToggleEq.classList.add("toggle-on");
   } else {
-    dom.btnToggleEq.classList.remove("eq-active");
+    dom.btnToggleEq.classList.remove("toggle-on");
   }
 }
 
@@ -1846,8 +2247,11 @@ function sanitizeFilename(name) {
   return (name || "corte").replace(/[<>:"/\\|?*\x00-\x1F]/g, "_").trim() || "corte";
 }
 
-function buildTrackName(index1Based) {
+function buildTrackName(index1Based, customTitle = null) {
   const prefix = dom.trackPrefixInput.value || "";
+  if (customTitle && customTitle.trim()) {
+    return prefix ? `${prefix}${customTitle.trim()}` : customTitle.trim();
+  }
   const numStr = String(index1Based).padStart(2, "0");
   return prefix ? `${prefix}Canción ${numStr}` : `Canción ${numStr}`;
 }
@@ -1912,8 +2316,13 @@ function saveSettingsToLocalStorage() {
       minTrack: dom.minTrackDuration.value,
       padding: dom.trackPadding.value,
       bitrate: dom.mp3Bitrate.value,
+      normalize: dom.optNormalize.checked,
+      fadeSec: dom.optFadeSec.value,
+      metaArtist: dom.metaArtist.value,
+      metaYear: dom.metaYear.value,
       uiScale: state.uiScale,
       eqEnabled: state.eqEnabled,
+      eqApplyExport: state.eqApplyExport,
       eqGains: state.eqGains
     };
     localStorage.setItem("songsplitr_settings", JSON.stringify(settings));
@@ -1925,12 +2334,8 @@ function loadSettingsFromLocalStorage() {
     const raw = localStorage.getItem("songsplitr_settings");
     if (!raw) return;
     const s = JSON.parse(raw);
-    if (s.detectionMode) {
-      dom.detectionMode.value = s.detectionMode;
-    }
-    if (typeof s.trackPrefix === "string") {
-      dom.trackPrefixInput.value = s.trackPrefix;
-    }
+    if (s.detectionMode) dom.detectionMode.value = s.detectionMode;
+    if (typeof s.trackPrefix === "string") dom.trackPrefixInput.value = s.trackPrefix;
     if (s.threshold) {
       dom.silenceThreshold.value = s.threshold;
       dom.valThreshold.textContent = `${s.threshold} dB`;
@@ -1947,15 +2352,25 @@ function loadSettingsFromLocalStorage() {
       dom.trackPadding.value = s.padding;
       dom.valPadding.textContent = `${s.padding} s`;
     }
-    if (s.bitrate) {
-      dom.mp3Bitrate.value = s.bitrate;
+    if (s.bitrate) dom.mp3Bitrate.value = s.bitrate;
+    if (typeof s.normalize === "boolean") dom.optNormalize.checked = s.normalize;
+    if (s.fadeSec) dom.optFadeSec.value = s.fadeSec;
+    if (typeof s.metaArtist === "string") {
+      state.metaArtist = s.metaArtist;
+      dom.metaArtist.value = s.metaArtist;
     }
-    if (s.uiScale) {
-      applyUiScale(parseFloat(s.uiScale));
+    if (typeof s.metaYear === "string") {
+      state.metaYear = s.metaYear;
+      dom.metaYear.value = s.metaYear;
     }
+    if (s.uiScale) applyUiScale(parseFloat(s.uiScale));
     if (typeof s.eqEnabled === "boolean") {
       state.eqEnabled = s.eqEnabled;
       dom.eqEnabled.checked = s.eqEnabled;
+    }
+    if (typeof s.eqApplyExport === "boolean") {
+      state.eqApplyExport = s.eqApplyExport;
+      dom.eqApplyExport.checked = s.eqApplyExport;
     }
     if (Array.isArray(s.eqGains) && s.eqGains.length === 6) {
       state.eqGains = s.eqGains.map(v => Math.max(-12, Math.min(12, Number(v) || 0)));
@@ -2003,7 +2418,7 @@ function setPlaybackSpeed(speed) {
 
 /**
  * ============================================================================
- * 4. CARGA Y DECODIFICACIÓN DE AUDIO
+ * 5. CARGA Y DECODIFICACIÓN DE AUDIO
  * ============================================================================
  */
 async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
@@ -2032,6 +2447,8 @@ async function loadAudioFile(fileOrBlob, fileName, existingProject = null) {
     if (existingProject) {
       state.projectId = existingProject.id;
       state.projectName = existingProject.name;
+      if (existingProject.metaArtist !== undefined) dom.metaArtist.value = existingProject.metaArtist;
+      if (existingProject.metaYear !== undefined) dom.metaYear.value = existingProject.metaYear;
       state.clips = existingProject.clips || [];
       state.selectedClipId = state.clips[0]?.id || null;
     } else {
@@ -2078,7 +2495,7 @@ function computeWaveformPeaks(audioBuffer) {
 
 /**
  * ============================================================================
- * 5. DETECCIÓN AUTOMÁTICA DE CANCIONES (2 MODOS)
+ * 6. DETECCIÓN AUTOMÁTICA DE CANCIONES (2 MODOS)
  * ============================================================================
  */
 function detectSongsAuto() {
@@ -2201,7 +2618,7 @@ function detectSongsAuto() {
 
 /**
  * ============================================================================
- * 6. VISOR DE ONDA VIRTUALIZADO
+ * 7. VISOR DE ONDA VIRTUALIZADO
  * ============================================================================
  */
 function getVisibleDuration() {
@@ -2386,7 +2803,7 @@ function drawWaveform() {
 
 /**
  * ============================================================================
- * 7. GESTOS EN WAVEFORM
+ * 8. GESTOS EN WAVEFORM
  * ============================================================================
  */
 const activePointers = new Map();
@@ -2600,7 +3017,7 @@ function sortClipsChronologically() {
 
 /**
  * ============================================================================
- * 8. REPRODUCCIÓN CON ECUALIZADOR DE 6 BANDAS Y MARCADOR DE DECIBELIOS
+ * 9. REPRODUCCIÓN CON ECUALIZADOR DE 6 BANDAS, BUCLE Y MARCADOR DE dB
  * ============================================================================
  */
 function updatePlayPauseIcon() {
@@ -2622,7 +3039,6 @@ function playRange(startSec, endSec = null) {
   source.buffer = state.audioBuffer;
   source.playbackRate.value = state.playbackRate;
 
-  // Conectar fuente -> cadena de ecualizador de 6 bandas -> salida
   if (state.eqFilters.length > 0) {
     source.connect(state.eqFilters[0]);
   } else {
@@ -2644,6 +3060,11 @@ function playRange(startSec, endSec = null) {
 
   source.onended = () => {
     if (state.isPlaying) {
+      // Si el modo bucle está activo sobre un corte, volver a reproducirlo
+      if (state.loopEnabled && endSec !== null) {
+        playRange(startSec, endSec);
+        return;
+      }
       state.isPlaying = false;
       state.playStartOffset = endSec !== null ? endSec : 0;
       updatePlayPauseIcon();
@@ -2715,12 +3136,12 @@ function updateTimeDisplay() {
 
 /**
  * ============================================================================
- * 9. LISTA COMPACTA DE CANCIONES Y BOTÓN ENFOQUE WAVEFORM
+ * 10. LISTA COMPACTA DE CANCIONES, UNIÓN, AJUSTE FINO Y EXPORTACIÓN ZIP/MP3
  * ============================================================================
  */
 function renderClipsList() {
   dom.clipCount.textContent = state.clips.length;
-  dom.btnExportAllMp3.disabled = state.clips.length === 0;
+  dom.btnExportAllZip.disabled = state.clips.length === 0;
   dom.btnPlaySelected.disabled = !state.selectedClipId;
 
   if (state.clips.length === 0) {
@@ -2743,20 +3164,26 @@ function renderClipsList() {
 
     const dur = Math.max(0, clip.end - clip.start);
     const isFocused = state.focusedClipId === clip.id;
+    const hasNext = idx < state.clips.length - 1;
 
     row.innerHTML = `
       <div class="clip-num" style="background: ${clip.color}">${idx + 1}</div>
       <input type="text" class="clip-name-input" value="${clip.name.replace(/"/g, "&quot;")}" aria-label="Nombre de canción" />
       <div class="clip-times">
+        <button type="button" class="nudge-btn btn-start-minus" title="Inicio -0.1s">-</button>
         <input type="number" class="clip-time-input" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.start}" title="Inicio (s)" />
-        <span style="color:var(--text-muted); font-size:0.75rem;">-</span>
+        <button type="button" class="nudge-btn btn-start-plus" title="Inicio +0.1s">+</button>
+        <span style="color:var(--text-muted); font-size:0.72rem; margin:0 1px;">→</span>
+        <button type="button" class="nudge-btn btn-end-minus" title="Fin -0.1s">-</button>
         <input type="number" class="clip-time-input" step="0.05" min="0" max="${state.audioBuffer.duration}" value="${clip.end}" title="Fin (s)" />
+        <button type="button" class="nudge-btn btn-end-plus" title="Fin +0.1s">+</button>
       </div>
       <div class="clip-duration">${formatTime(dur)}</div>
       <div class="clip-actions">
         <button type="button" class="btn-focus-wave ${isFocused ? "active-focus" : ""}" title="Hacer zoom en esta canción y centrar waveform">🎯</button>
         <button type="button" class="btn-play" title="Escuchar canción">▶️</button>
-        <button type="button" class="btn-mp3 success" title="Descargar MP3">MP3</button>
+        ${hasNext ? `<button type="button" class="btn-merge" title="Unir esta canción con la siguiente (#${idx + 2})">🔗</button>` : ""}
+        <button type="button" class="btn-mp3 success" title="Descargar MP3 individual">MP3</button>
         <button type="button" class="btn-del danger" title="Eliminar">🗑️</button>
       </div>
     `;
@@ -2783,6 +3210,36 @@ function renderClipsList() {
       drawWaveform();
     });
 
+    // Ajuste fino -0.1s / +0.1s
+    row.querySelector(".btn-start-minus").onclick = () => {
+      pushUndoSnapshot();
+      clip.start = Number(Math.max(0, clip.start - 0.1).toFixed(2));
+      sortClipsChronologically();
+      renderClipsList();
+      drawWaveform();
+    };
+    row.querySelector(".btn-start-plus").onclick = () => {
+      pushUndoSnapshot();
+      clip.start = Number(Math.min(clip.end - 0.05, clip.start + 0.1).toFixed(2));
+      sortClipsChronologically();
+      renderClipsList();
+      drawWaveform();
+    };
+    row.querySelector(".btn-end-minus").onclick = () => {
+      pushUndoSnapshot();
+      clip.end = Number(Math.max(clip.start + 0.05, clip.end - 0.1).toFixed(2));
+      sortClipsChronologically();
+      renderClipsList();
+      drawWaveform();
+    };
+    row.querySelector(".btn-end-plus").onclick = () => {
+      pushUndoSnapshot();
+      clip.end = Number(Math.min(state.audioBuffer.duration, clip.end + 0.1).toFixed(2));
+      sortClipsChronologically();
+      renderClipsList();
+      drawWaveform();
+    };
+
     row.querySelector(".btn-focus-wave").onclick = () => {
       state.selectedClipId = clip.id;
       if (state.focusedClipId === clip.id) {
@@ -2805,6 +3262,18 @@ function renderClipsList() {
       playRange(clip.start, clip.end);
     };
 
+    if (hasNext) {
+      row.querySelector(".btn-merge").onclick = () => {
+        pushUndoSnapshot();
+        const nextClip = state.clips[idx + 1];
+        clip.end = Math.max(clip.end, nextClip.end);
+        state.clips.splice(idx + 1, 1);
+        renderClipsList();
+        drawWaveform();
+        showToast(`🔗 Unidas "${clip.name}" y "${nextClip.name}"`);
+      };
+    }
+
     row.querySelector(".btn-mp3").onclick = () => exportSingleClipMp3(clip, idx + 1);
 
     row.querySelector(".btn-del").onclick = () => {
@@ -2820,6 +3289,24 @@ function renderClipsList() {
   });
 }
 
+function getExportOptionsForClip(clip, trackNumber) {
+  return {
+    kbps: parseInt(dom.mp3Bitrate.value, 10) || 192,
+    normalize: dom.optNormalize.checked,
+    fadeSec: parseFloat(dom.optFadeSec.value) || 0,
+    applyEq: dom.eqApplyExport.checked && state.eqEnabled,
+    eqGains: [...state.eqGains],
+    eqBandsConfig: EQ_BANDS_CONFIG,
+    id3Meta: {
+      title: clip.name,
+      artist: dom.metaArtist.value.trim(),
+      album: dom.projectName.value.trim() || state.projectName,
+      year: dom.metaYear.value.trim(),
+      track: `${trackNumber}/${state.clips.length}`
+    }
+  };
+}
+
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -2833,31 +3320,103 @@ function triggerDownload(blob, filename) {
 
 async function exportSingleClipMp3(clip, trackNumber) {
   if (!state.audioBuffer) return;
-  const kbps = parseInt(dom.mp3Bitrate.value, 10) || 192;
-  showToast(`⏳ Codificando MP3: ${clip.name}...`, 10000);
+  showToast(`⏳ Procesando MP3: ${clip.name}...`, 10000);
   await new Promise(r => setTimeout(r, 30));
 
-  const mp3Blob = PureMp3Encoder.encodeAudioBuffer(state.audioBuffer, clip.start, clip.end, kbps);
+  const opts = getExportOptionsForClip(clip, trackNumber);
+  const mp3Uint8 = await PureMp3Encoder.renderAndEncodeUint8(state.audioBuffer, clip.start, clip.end, opts);
+  const mp3Blob = new Blob([mp3Uint8], { type: "audio/mpeg" });
   const prefix = String(trackNumber).padStart(2, "0");
   const filename = `${prefix} - ${sanitizeFilename(clip.name)}.mp3`;
   triggerDownload(mp3Blob, filename);
   showToast(`✅ Exportado: ${filename}`);
 }
 
-async function exportAllClipsMp3() {
+async function exportAllClipsAsZip() {
   if (!state.audioBuffer || state.clips.length === 0) return;
+  const zipEntries = [];
+  const tracklistLines = [
+    `PROYECTO: ${dom.projectName.value.trim() || state.projectName}`,
+    dom.metaArtist.value.trim() ? `ARTISTA: ${dom.metaArtist.value.trim()}` : null,
+    dom.metaYear.value.trim() ? `AÑO: ${dom.metaYear.value.trim()}` : null,
+    `FECHA EXPORTACIÓN: ${new Date().toLocaleString()}`,
+    `--------------------------------------------------`
+  ].filter(Boolean);
+
   for (let i = 0; i < state.clips.length; i++) {
-    await exportSingleClipMp3(state.clips[i], i + 1);
-    await new Promise(r => setTimeout(r, 350));
+    const clip = state.clips[i];
+    const num = i + 1;
+    showToast(`⏳ Codificando pista ${num}/${state.clips.length}: ${clip.name}...`, 15000);
+    await new Promise(r => setTimeout(r, 25));
+
+    const opts = getExportOptionsForClip(clip, num);
+    const mp3Uint8 = await PureMp3Encoder.renderAndEncodeUint8(state.audioBuffer, clip.start, clip.end, opts);
+    const prefix = String(num).padStart(2, "0");
+    const mp3Name = `${prefix} - ${sanitizeFilename(clip.name)}.mp3`;
+
+    zipEntries.push({ name: mp3Name, data: mp3Uint8 });
+    tracklistLines.push(`${prefix}. ${clip.name}  [${formatTime(clip.start)} - ${formatTime(clip.end)}] (${formatTime(clip.end - clip.start)})`);
   }
-  showToast(`🎉 Todos los (${state.clips.length}) MP3 exportados`);
+
+  zipEntries.push({
+    name: "tracklist.txt",
+    data: new TextEncoder().encode(tracklistLines.join("\r\n"))
+  });
+
+  showToast("🗜️ Empaquetando archivo .zip...", 5000);
+  await new Promise(r => setTimeout(r, 25));
+
+  const zipBlob = PureZipBuilder.createZipBlob(zipEntries);
+  const zipName = `${sanitizeFilename(dom.projectName.value.trim() || state.projectName)}.zip`;
+  triggerDownload(zipBlob, zipName);
+  showToast(`🎉 ZIP descargado: ${zipName}`);
 }
 
 /**
  * ============================================================================
- * 10. PERSISTENCIA DE PROYECTOS (INDEXEDDB Y COPIAS JSON)
+ * 11. SETLIST EN BLOQUE Y PERSISTENCIA DE PROYECTOS
  * ============================================================================
  */
+function openSetlistModal() {
+  if (state.clips.length > 0) {
+    dom.setlistTextarea.value = state.clips.map(c => c.name).join("\n");
+  } else {
+    dom.setlistTextarea.value = "";
+  }
+  dom.setlistModal.classList.add("open");
+  dom.setlistTextarea.focus();
+}
+
+function applySetlistLines() {
+  const lines = dom.setlistTextarea.value
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l.length > 0);
+
+  if (lines.length === 0) {
+    showToast("⚠️ Escribe al menos una canción en la lista");
+    return;
+  }
+
+  if (state.clips.length === 0) {
+    showToast("⚠️ Crea o detecta primero los cortes en el audio");
+    return;
+  }
+
+  pushUndoSnapshot();
+  const limit = Math.min(state.clips.length, lines.length);
+  for (let i = 0; i < limit; i++) {
+    // Limpiar posible numeración inicial tipo "01 - " o "1. " si el usuario la pegó
+    const cleanTitle = lines[i].replace(/^\d+[\s.\-)]+/, "").trim() || lines[i];
+    state.clips[i].name = buildTrackName(i + 1, cleanTitle);
+  }
+
+  dom.setlistModal.classList.remove("open");
+  renderClipsList();
+  drawWaveform();
+  showToast(`✅ Renombradas ${limit} canciones desde el setlist`);
+}
+
 function saveCurrentProject() {
   if (!state.audioBuffer) {
     showToast("⚠️ Abre primero un archivo de audio");
@@ -2869,6 +3428,8 @@ function saveCurrentProject() {
   const projectData = {
     id: state.projectId || ("proj_" + Date.now()),
     name: state.projectName,
+    metaArtist: dom.metaArtist.value.trim(),
+    metaYear: dom.metaYear.value.trim(),
     audioFileName: state.audioFileName,
     duration: state.audioBuffer.duration,
     updatedAt: new Date().toISOString(),
@@ -2960,6 +3521,8 @@ function exportProjectDefinitionJson() {
     app: "SongSplitr",
     version: APP_VERSION,
     projectName: dom.projectName.value.trim() || state.projectName,
+    metaArtist: dom.metaArtist.value.trim(),
+    metaYear: dom.metaYear.value.trim(),
     audioFileName: state.audioFileName,
     duration: state.audioBuffer.duration,
     exportedAt: new Date().toISOString(),
@@ -2984,6 +3547,9 @@ async function importProjectDefinitionJson(file) {
 
     state.projectName = data.projectName || state.projectName;
     dom.projectName.value = state.projectName;
+    if (data.metaArtist !== undefined) dom.metaArtist.value = data.metaArtist;
+    if (data.metaYear !== undefined) dom.metaYear.value = data.metaYear;
+
     state.clips = data.clips.map((c, idx) => ({
       id: c.id || ("clip_" + Date.now() + "_" + idx),
       name: c.name || buildTrackName(idx + 1),
@@ -3009,7 +3575,7 @@ async function importProjectDefinitionJson(file) {
 
 /**
  * ============================================================================
- * 11. AYUDA, SERVICE WORKER E INSTALACIÓN PWA
+ * 12. AYUDA, SERVICE WORKER E INSTALACIÓN PWA
  * ============================================================================
  */
 async function updateHelpSwInfo() {
@@ -3040,7 +3606,7 @@ function openHelpModal() {
 
 /**
  * ============================================================================
- * 12. EVENTOS DE INTERFAZ Y ARRANQUE OFFLINE-FIRST
+ * 13. EVENTOS DE INTERFAZ Y ARRANQUE OFFLINE-FIRST
  * ============================================================================
  */
 function closeDropdownMenu() {
@@ -3086,6 +3652,9 @@ function setupEventListeners() {
       dom.menuInstallApp.style.display = "none";
     });
   };
+
+  dom.metaArtist.oninput = saveSettingsToLocalStorage;
+  dom.metaYear.oninput = saveSettingsToLocalStorage;
 
   dom.btnFontDown.onclick = (e) => {
     e.stopPropagation();
@@ -3164,6 +3733,17 @@ function setupEventListeners() {
     if (clip) playRange(clip.start, clip.end);
   };
 
+  dom.btnLoopSelected.onclick = () => {
+    state.loopEnabled = !state.loopEnabled;
+    if (state.loopEnabled) {
+      dom.btnLoopSelected.classList.add("toggle-on");
+      showToast("🔁 Bucle activado en corte activo");
+    } else {
+      dom.btnLoopSelected.classList.remove("toggle-on");
+      showToast("➡️ Bucle desactivado");
+    }
+  };
+
   dom.btnSplitAtCursor.onclick = () => {
     if (!state.audioBuffer) return;
     const cursor = Number(getCurrentCursorTime().toFixed(2));
@@ -3213,6 +3793,11 @@ function setupEventListeners() {
     state.eqEnabled = e.target.checked;
     applyEqToAudioNodes();
     updateEqButtonState();
+    saveSettingsToLocalStorage();
+  };
+
+  dom.eqApplyExport.onchange = (e) => {
+    state.eqApplyExport = e.target.checked;
     saveSettingsToLocalStorage();
   };
 
@@ -3268,6 +3853,8 @@ function setupEventListeners() {
     saveSettingsToLocalStorage();
   };
   dom.mp3Bitrate.onchange = saveSettingsToLocalStorage;
+  dom.optNormalize.onchange = saveSettingsToLocalStorage;
+  dom.optFadeSec.onchange = saveSettingsToLocalStorage;
 
   dom.btnDetectSilences.onclick = detectSongsAuto;
 
@@ -3280,12 +3867,17 @@ function setupEventListeners() {
     drawWaveform();
   };
 
+  dom.btnOpenSetlistModal.onclick = openSetlistModal;
+  dom.btnCloseSetlistModal.onclick = () => dom.setlistModal.classList.remove("open");
+  dom.btnCancelSetlist.onclick = () => dom.setlistModal.classList.remove("open");
+  dom.btnApplySetlist.onclick = applySetlistLines;
+
   dom.btnAddManualClip.onclick = () => {
     if (!state.audioBuffer) return;
     addClipAtTime(getCurrentCursorTime());
   };
 
-  dom.btnExportAllMp3.onclick = exportAllClipsMp3;
+  dom.btnExportAllZip.onclick = exportAllClipsAsZip;
   dom.btnSaveProject.onclick = () => {
     closeDropdownMenu();
     saveCurrentProject();
@@ -3325,10 +3917,12 @@ function setupEventListeners() {
   window.addEventListener("offline", updateNetworkBadge);
 
   window.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && document.activeElement.tagName !== "INPUT") {
+    const tag = document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
       performUndo();
-    } else if (e.code === "Space" && document.activeElement.tagName !== "INPUT") {
+    } else if (e.code === "Space") {
       e.preventDefault();
       dom.btnPlayPause.click();
     }
@@ -3342,6 +3936,7 @@ function bootApp() {
     navigator.storage.persist().catch(() => {});
   }
 
+  dom.metaYear.value = state.metaYear;
   loadSettingsFromLocalStorage();
   buildEqUI();
   updateEqButtonState();

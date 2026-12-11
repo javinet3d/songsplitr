@@ -1,7 +1,7 @@
 {
   "name": "SongSplitr",
   "short_name": "SongSplitr",
-  "description": "Editor visual de audio, detección automática de canciones, ecualizador de 6 bandas y exportación a MP3 100% offline.",
+  "description": "Editor visual de audio, detección automática, EQ 6 bandas, setlist, ID3, normalización, fades y exportación ZIP/MP3 offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
