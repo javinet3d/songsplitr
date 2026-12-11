@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f1115" />
-  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática, EQ 6 bandas, setlist, ID3, fades, normalización y exportación ZIP/MP3 offline." />
+  <meta name="description" content="SongSplitr: cortador visual de audio, detección automática, corte por intervalos, EQ 6 bandas, setlist, ID3 y exportación ZIP/MP3 offline." />
   <title>SongSplitr — Cortador y Divisor de Canciones Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Crect x='11' y='24' width='4' height='16' rx='2' fill='%23fff'/%3E%3Crect x='18' y='16' width='4' height='32' rx='2' fill='%23fff'/%3E%3Crect x='25' y='20' width='4' height='24' rx='2' fill='%23fff'/%3E%3Crect x='35' y='14' width='4' height='36' rx='2' fill='%237dd3fc'/%3E%3Crect x='42' y='21' width='4' height='22' rx='2' fill='%237dd3fc'/%3E%3Crect x='49' y='25' width='4' height='14' rx='2' fill='%237dd3fc'/%3E%3Crect x='31' y='10' width='2.5' height='44' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -68,7 +68,14 @@
       align-items: center;
       gap: 9px;
       min-width: 0;
-      padding: 2px 4px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .brand:hover {
+      background: var(--bg-hover);
     }
 
     .brand-icon {
@@ -728,7 +735,7 @@
       font-weight: 600;
     }
 
-    .control-box select, .control-box input[type="text"] {
+    .control-box select, .control-box input[type="text"], .control-box input[type="number"] {
       background: var(--bg-app);
       border: 1px solid var(--border);
       color: var(--text-main);
@@ -764,7 +771,7 @@
       height: 18px;
     }
 
-    /* Opciones de Masterización / Exportación (Fade In/Out y Normalización) */
+    /* Opciones de Masterización / Exportación */
     .export-options-bar {
       margin-top: 8px;
       padding: 7px 9px;
@@ -820,7 +827,7 @@
       padding: 5px 8px;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
@@ -829,16 +836,31 @@
       background: rgba(59, 130, 246, 0.11);
     }
 
+    /* Badge numérico clicable para centrar/enfocar canción en waveform */
     .clip-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
       display: grid;
       place-items: center;
-      font-weight: 700;
-      font-size: 0.74rem;
+      font-weight: 800;
+      font-size: 0.78rem;
       color: #fff;
       flex-shrink: 0;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .clip-num:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .clip-num.active-focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.9);
+      transform: scale(1.06);
     }
 
     .clip-name-input {
@@ -893,30 +915,33 @@
     .clip-actions {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
+    /* Botones de acción de canción uniformes y más grandes */
     .clip-actions button {
-      padding: 4px 6px;
-      font-size: 0.74rem;
-      height: 26px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      height: 30px;
+      min-width: 34px;
+      border-radius: 6px;
     }
 
-    .btn-focus-wave.active-focus {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    .clip-actions button svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 840px) {
       .clip-item {
         flex-wrap: wrap;
         padding: 6px 8px;
         gap: 5px;
       }
       .clip-name-input {
-        flex: 1 1 calc(100% - 32px);
+        flex: 1 1 calc(100% - 36px);
       }
       .clip-times {
         flex: 1;
@@ -928,6 +953,61 @@
       .brand span {
         display: none;
       }
+    }
+
+    /* Banner de progreso y cancelación de ZIP */
+    .zip-progress-banner {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      font-size: 0.84rem;
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: min(460px, calc(100vw - 28px));
+    }
+
+    .zip-progress-banner.show {
+      display: flex;
+    }
+
+    .zip-progress-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .zip-progress-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .zip-progress-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-app);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .zip-progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.15s ease;
     }
 
     /* Modals */
@@ -1076,7 +1156,7 @@
 <body>
 
 <header>
-  <div class="brand">
+  <div class="brand" id="brandHelpTrigger" title="Pulsa para ver Ayuda e instrucciones">
     <div class="brand-icon">
       <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
         <rect x="8" y="22" width="5" height="20" rx="2.5" fill="#fff"/>
@@ -1160,37 +1240,29 @@
     <div class="panel" id="waveformPanel">
       <div class="toolbar">
         <div class="toolbar-group">
-          <!-- Play / Pause -->
           <button id="btnPlayPause" class="primary icon-only" title="Reproducir / Pausar (Espacio)" aria-label="Reproducir o Pausar">
             <svg id="iconPlay" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             <svg id="iconPause" viewBox="0 0 24 24" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
           </button>
-          <!-- Stop -->
           <button id="btnStop" class="icon-only" title="Detener y volver al inicio" aria-label="Detener">
             <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
           </button>
-          <!-- Escuchar Corte Activo -->
           <button id="btnPlaySelected" class="icon-only" disabled title="Escuchar canción seleccionada" aria-label="Escuchar corte seleccionado">
             <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7a9 9 0 0 0-9-9z"/></svg>
           </button>
-          <!-- Modo Bucle (Loop) sobre corte activo -->
           <button id="btnLoopSelected" class="icon-only" title="Activar/Desactivar bucle continuo en la canción activa" aria-label="Bucle en canción activa">
             <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
           </button>
-          <!-- Dividir en Cursor -->
           <button id="btnSplitAtCursor" class="icon-only" title="Dividir corte en la posición del cursor" aria-label="Dividir en cursor">
             <svg viewBox="0 0 24 24"><path d="M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3h-3z"/></svg>
           </button>
-          <!-- Deshacer 10 pasos -->
           <button id="btnUndo" class="icon-only" disabled title="Deshacer última edición de cortes (Ctrl+Z, hasta 10 pasos)" aria-label="Deshacer">
             <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
             <span class="undo-badge" id="undoBadge">0</span>
           </button>
-          <!-- Reset Zoom -->
           <button id="btnResetZoom" class="icon-only" title="Ver onda completa (Zoom 1x)" aria-label="Restablecer zoom">
             <svg viewBox="0 0 24 24"><path d="M15 3l2.3 2.3-2.89 2.87 1.42 1.42L18.7 6.7 21 9V3h-6zM3 9l2.3-2.3 2.87 2.89 1.42-1.42L6.7 5.3 9 3H3v6zm6 12l-2.3-2.3 2.89-2.87-1.42-1.42L5.3 17.3 3 15v6h6zm12-6l-2.3 2.3-2.87-2.89-1.42 1.42 2.89 2.87L15 21h6v-6z"/></svg>
           </button>
-          <!-- Ecualizador Gráfico 6 Bandas -->
           <button id="btnToggleEq" class="icon-only" title="Ecualizador gráfico de 6 bandas" aria-label="Ecualizador de 6 bandas">
             <svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg>
           </button>
@@ -1199,7 +1271,6 @@
           <div class="db-meter" id="cursorDbDisplay" title="Nivel de volumen (dB) en el punto del cursor rojo">-∞ dB</div>
         </div>
 
-        <!-- Barra de Velocidad Progresiva 0.25x a 16x -->
         <div class="toolbar-group">
           <div class="speed-control" title="Velocidad de reproducción (clic en el número para volver a 1x)">
             <span>⏩</span>
@@ -1250,6 +1321,7 @@
             <select id="detectionMode">
               <option value="silence">Por pausas de silencio (entre temas)</option>
               <option value="sound">Por actividad sonora (sonido &gt; dB → silencio)</option>
+              <option value="interval">Por intervalos de tiempo fijos</option>
             </select>
           </div>
           <div class="control-box">
@@ -1258,7 +1330,8 @@
           </div>
         </div>
 
-        <div class="detector-grid">
+        <!-- Controles para modos por umbral (Silencio / Actividad sonora) -->
+        <div class="detector-grid" id="thresholdDetectorGrid">
           <div class="field">
             <label><span id="lblThreshold">Umbral silencio</span><strong id="valThreshold">-38 dB</strong></label>
             <input type="range" id="silenceThreshold" min="-65" max="-15" step="1" value="-38" />
@@ -1274,6 +1347,26 @@
           <div class="field">
             <label><span>Margen / Padding</span><strong id="valPadding">0.25 s</strong></label>
             <input type="range" id="trackPadding" min="0" max="5" step="0.05" value="0.25" />
+          </div>
+        </div>
+
+        <!-- Controles específicos para corte por tiempos específicos parametrizable -->
+        <div class="detector-grid" id="intervalDetectorGrid" style="display:none;">
+          <div class="control-box">
+            <label for="intervalDurationSec">Duración de cada corte (segundos)</label>
+            <input type="number" id="intervalDurationSec" min="1" max="7200" step="1" value="180" />
+          </div>
+          <div class="control-box">
+            <label for="intervalStartSec">Empezar desde el segundo</label>
+            <input type="number" id="intervalStartSec" min="0" max="7200" step="0.5" value="0" />
+          </div>
+          <div class="control-box">
+            <label for="intervalOverlapSec">Solapamiento entre cortes (seg)</label>
+            <input type="number" id="intervalOverlapSec" min="0" max="60" step="0.5" value="0" />
+          </div>
+          <div class="control-box">
+            <label for="intervalMaxClips">Máximo de cortes (0 = todo)</label>
+            <input type="number" id="intervalMaxClips" min="0" max="500" step="1" value="0" />
           </div>
         </div>
       </div>
@@ -1313,7 +1406,7 @@
             </select>
           </label>
         </div>
-        <span style="font-size:0.72rem;">Incluye etiquetas ID3 (Título, Artista, Álbum, Año, Pista)</span>
+        <span style="font-size:0.72rem;">Pulsa el número de pista para centrarla en la onda</span>
       </div>
 
       <div id="clipsList" class="clips-list">
@@ -1325,6 +1418,17 @@
 
   </div>
 </main>
+
+<!-- Banner flotante de progreso con botón Cancelar al generar ZIP -->
+<div id="zipProgressBanner" class="zip-progress-banner">
+  <div class="zip-progress-info">
+    <div class="zip-progress-text" id="zipProgressText">Preparando ZIP...</div>
+    <div class="zip-progress-bar-bg">
+      <div class="zip-progress-bar-fill" id="zipProgressBar"></div>
+    </div>
+  </div>
+  <button type="button" id="btnCancelZip" class="danger" style="padding:6px 11px; font-size:0.8rem;">✖️ Cancelar</button>
+</div>
 
 <!-- Modal Pegar Setlist -->
 <div id="setlistModal" class="modal-backdrop">
@@ -1370,12 +1474,12 @@
       </p>
 
       <div class="help-section">
-        <h4>1. Modos de Detección Automática</h4>
+        <h4>1. Modos de Detección y Corte Automático</h4>
         <ul>
           <li><strong>Por pausas de silencio:</strong> Divide el audio cada vez que detecta una pausa por debajo del umbral durante al menos el tiempo de <em>Silencio mínimo</em>.</li>
           <li><strong>Por actividad sonora:</strong> Detecta el inicio cuando el sonido supera el <em>Umbral (dB)</em> de forma sostenida durante la <em>Duración mínima de canción</em>, y marca el final en cuanto vuelve a caer por debajo del umbral de silencio.</li>
+          <li><strong>Por intervalos de tiempo fijos:</strong> Divide el audio automáticamente en bloques de duración exacta (en segundos), permitiendo configurar el segundo de inicio, solapamiento entre cortes y número máximo de partes.</li>
           <li><strong>Umbral (dB) y medidor en vivo:</strong> Sitúa el cursor rojo en una pausa y consulta el indicador de <strong>dB</strong> junto al reloj para ajustar el umbral exacto.</li>
-          <li><strong>Canción mínima (hasta 2:00) y Margen/Padding (hasta 5.0 s):</strong> Filtra ruidos breves y añade aire antes y después de cada canción.</li>
           <li><strong>Prefijo parametrizable:</strong> Texto opcional que se antepone automáticamente a todas las canciones generadas.</li>
         </ul>
       </div>
@@ -1384,10 +1488,10 @@
         <h4>2. Edición Visual, Bucle, Setlist y Ecualizador</h4>
         <ul>
           <li><strong>Gestos en la onda:</strong> Clic corto mueve el cursor; pulsación prolongada (o clic derecho) añade marca; arrastrar bordes redimensiona; pinch/rueda hace zoom ilimitado; 2 dedos/arrastre desplaza la onda.</li>
-          <li><strong>Unir cortes (🔗) y ajuste fino (-/+ 0.1s):</strong> Fusiona dos pistas contiguas con el botón <strong>🔗</strong> entre filas o ajusta tiempos décima a décima.</li>
-          <li><strong>Modo Bucle (🔁) y Enfoque (🎯):</strong> Repite en bucle la canción seleccionada para ensayar pasajes, o pulsa <strong>🎯</strong> para centrar el zoom en ella.</li>
-          <li><strong>Pegar Setlist (📋):</strong> Pega una lista de títulos (uno por línea) para renombrar todas las canciones de golpe.</li>
-          <li><strong>Ecualizador de 6 bandas (🎛️):</strong> Ajusta la previsualización y, si marcas <em>Aplicar al exportar MP3</em>, renderiza también esa ecualización junto con la <strong>Normalización (-1 dB)</strong>, <strong>Fade In/Out</strong> y etiquetas <strong>ID3v2</strong> en el ZIP/MP3 final.</li>
+          <li><strong>Centrar canción en la onda:</strong> Pulsa sobre el <strong>cuadro con el número de pista</strong> (<code>1</code>, <code>2</code>, <code>3</code>...) para hacer zoom automático sobre esa canción y centrarla en el visor (púlsalo otra vez para volver a <code>1.0x</code>).</li>
+          <li><strong>Unir cortes (🔗) y ajuste fino (-/+):</strong> Fusiona dos pistas contiguas con el botón <strong>🔗</strong> o ajusta tiempos décima a décima.</li>
+          <li><strong>Modo Bucle (🔁) y Setlist (📋):</strong> Repite en bucle la canción seleccionada o pega una lista de títulos para renombrar todas las canciones de golpe.</li>
+          <li><strong>Ecualizador de 6 bandas (🎛️) y ZIP cancelable:</strong> Ajusta la previsualización y, si marcas <em>Aplicar al exportar MP3</em>, renderiza también esa ecualización junto con la <strong>Normalización (-1 dB)</strong>, <strong>Fade In/Out</strong> y etiquetas <strong>ID3v2</strong>.</li>
         </ul>
       </div>
 
@@ -1399,7 +1503,7 @@
       </div>
 
       <div class="help-footer">
-        <div>Versión de la PWA: <strong id="helpAppVersion">1.5.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
+        <div>Versión de la PWA: <strong id="helpAppVersion">1.6.0</strong> · Última versión: <strong id="helpAppDate">11/12/2026</strong></div>
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span>Service Worker activo: <strong id="helpSwStatus">comprobando...</strong></span>
           <button type="button" id="btnCheckUpdate" style="padding:4px 9px; font-size:0.75rem;">🔄 Buscar actualización</button>
@@ -1415,7 +1519,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 const APP_DATE = '11/12/2026';
 const EXPECTED_CACHE_PREFIX = 'songsplitr-v' + APP_VERSION;
 
@@ -1444,7 +1548,6 @@ const PureZipBuilder = (() => {
 
   return {
     createZipBlob(entries) {
-      // entries: [{ name: string, data: Uint8Array }]
       const encoder = new TextEncoder();
       const fileRecords = [];
       let offset = 0;
@@ -1454,20 +1557,19 @@ const PureZipBuilder = (() => {
         const data = entry.data;
         const crc = crc32(data);
 
-        // Local file header (30 bytes + name)
         const localHeader = new Uint8Array(30 + nameBytes.length);
         const view = new DataView(localHeader.buffer);
-        view.setUint32(0, 0x04034b50, true); // Local file header signature
-        view.setUint16(4, 20, true);         // Version needed (2.0)
-        view.setUint16(6, 0x0800, true);     // General purpose bit flag (UTF-8)
-        view.setUint16(8, 0, true);          // Compression method: 0 (STORE - MP3 ya está comprimido)
-        view.setUint16(10, 0, true);         // Mod time
-        view.setUint16(12, 0x21, true);      // Mod date
-        view.setUint32(14, crc, true);       // CRC-32
-        view.setUint32(18, data.length, true); // Compressed size
-        view.setUint32(22, data.length, true); // Uncompressed size
-        view.setUint16(26, nameBytes.length, true); // File name length
-        view.setUint16(28, 0, true);         // Extra field length
+        view.setUint32(0, 0x04034b50, true);
+        view.setUint16(4, 20, true);
+        view.setUint16(6, 0x0800, true);
+        view.setUint16(8, 0, true);
+        view.setUint16(10, 0, true);
+        view.setUint16(12, 0x21, true);
+        view.setUint32(14, crc, true);
+        view.setUint32(18, data.length, true);
+        view.setUint32(22, data.length, true);
+        view.setUint16(26, nameBytes.length, true);
+        view.setUint16(28, 0, true);
         localHeader.set(nameBytes, 30);
 
         fileRecords.push({
@@ -1487,23 +1589,23 @@ const PureZipBuilder = (() => {
       for (const rec of fileRecords) {
         const cdHeader = new Uint8Array(46 + rec.nameBytes.length);
         const view = new DataView(cdHeader.buffer);
-        view.setUint32(0, 0x02014b50, true); // Central directory signature
-        view.setUint16(4, 20, true);         // Version made by
-        view.setUint16(6, 20, true);         // Version needed
-        view.setUint16(8, 0x0800, true);     // UTF-8 flag
-        view.setUint16(10, 0, true);         // Compression: STORE
-        view.setUint16(12, 0, true);         // Mod time
-        view.setUint16(14, 0x21, true);      // Mod date
-        view.setUint32(16, rec.crc, true);   // CRC-32
-        view.setUint32(20, rec.data.length, true); // Compressed size
-        view.setUint32(24, rec.data.length, true); // Uncompressed size
-        view.setUint16(28, rec.nameBytes.length, true); // File name length
-        view.setUint16(30, 0, true);         // Extra field length
-        view.setUint16(32, 0, true);         // File comment length
-        view.setUint16(34, 0, true);         // Disk number start
-        view.setUint16(36, 0, true);         // Internal file attributes
-        view.setUint32(38, 0, true);         // External file attributes
-        view.setUint32(42, rec.offset, true); // Relative offset of local header
+        view.setUint32(0, 0x02014b50, true);
+        view.setUint16(4, 20, true);
+        view.setUint16(6, 20, true);
+        view.setUint16(8, 0x0800, true);
+        view.setUint16(10, 0, true);
+        view.setUint16(12, 0, true);
+        view.setUint16(14, 0x21, true);
+        view.setUint32(16, rec.crc, true);
+        view.setUint32(20, rec.data.length, true);
+        view.setUint32(24, rec.data.length, true);
+        view.setUint16(28, rec.nameBytes.length, true);
+        view.setUint16(30, 0, true);
+        view.setUint16(32, 0, true);
+        view.setUint16(34, 0, true);
+        view.setUint16(36, 0, true);
+        view.setUint32(38, 0, true);
+        view.setUint32(42, rec.offset, true);
         cdHeader.set(rec.nameBytes, 46);
 
         centralDirParts.push(cdHeader);
@@ -1512,14 +1614,14 @@ const PureZipBuilder = (() => {
 
       const eocd = new Uint8Array(22);
       const eocdView = new DataView(eocd.buffer);
-      eocdView.setUint32(0, 0x06054b50, true); // End of central directory signature
-      eocdView.setUint16(4, 0, true);          // Disk number
-      eocdView.setUint16(6, 0, true);          // Disk with central dir
+      eocdView.setUint32(0, 0x06054b50, true);
+      eocdView.setUint16(4, 0, true);
+      eocdView.setUint16(6, 0, true);
       eocdView.setUint16(8, fileRecords.length, true);
       eocdView.setUint16(10, fileRecords.length, true);
       eocdView.setUint32(12, centralDirSize, true);
-      eocdView.setUint32(16, offset, true);    // Offset of start of central directory
-      eocdView.setUint16(20, 0, true);         // Comment length
+      eocdView.setUint32(16, offset, true);
+      eocdView.setUint16(20, 0, true);
 
       const allParts = [];
       for (const rec of fileRecords) {
@@ -1561,12 +1663,10 @@ const PureMp3Encoder = (() => {
   }
 
   function buildId3v2Tag(meta) {
-    // Construye etiqueta ID3v2.3 UTF-16LE con BOM (FF FE) para compatibilidad universal
     const frames = [];
     const addTextFrame = (id, text) => {
       if (!text) return;
       const str = String(text);
-      // 1 byte encoding (0x01 = UTF-16 with BOM) + 2 bytes BOM (FF FE) + 2 bytes per char
       const payload = new Uint8Array(1 + 2 + str.length * 2);
       payload[0] = 0x01;
       payload[1] = 0xFF;
@@ -1579,7 +1679,7 @@ const PureMp3Encoder = (() => {
       const frame = new Uint8Array(10 + payload.length);
       for (let i = 0; i < 4; i++) frame[i] = id.charCodeAt(i);
       const dv = new DataView(frame.buffer);
-      dv.setUint32(4, payload.length, false); // Big-endian size in ID3v2.3
+      dv.setUint32(4, payload.length, false);
       dv.setUint16(8, 0, false);
       frame.set(payload, 10);
       frames.push(frame);
@@ -1595,13 +1695,12 @@ const PureMp3Encoder = (() => {
 
     const totalPayloadSize = frames.reduce((acc, f) => acc + f.length, 0);
     const header = new Uint8Array(10);
-    header[0] = 0x49; // 'I'
-    header[1] = 0x44; // 'D'
-    header[2] = 0x33; // '3'
-    header[3] = 0x03; // v2.3.0
+    header[0] = 0x49;
+    header[1] = 0x44;
+    header[2] = 0x33;
+    header[3] = 0x03;
     header[4] = 0x00;
     header[5] = 0x00;
-    // Syncsafe integer (7 bits per byte)
     header[6] = (totalPayloadSize >>> 21) & 0x7F;
     header[7] = (totalPayloadSize >>> 14) & 0x7F;
     header[8] = (totalPayloadSize >>> 7) & 0x7F;
@@ -1831,7 +1930,6 @@ const PureMp3Encoder = (() => {
         ? new Float32Array(audioBuffer.getChannelData(1).subarray(startSample, endSample))
         : null;
 
-      // 1. Si está activado "Aplicar al exportar MP3" y hay cambios en el EQ, renderizar con OfflineAudioContext
       if (applyEq && eqGains.some(g => Math.abs(g) > 0.05) && eqBandsConfig.length === 6) {
         try {
           const offlineCtx = new OfflineAudioContext(channels, length, sr);
@@ -1863,7 +1961,6 @@ const PureMp3Encoder = (() => {
         }
       }
 
-      // 2. Normalización de pico a -1.0 dB (0.89125)
       if (normalize) {
         let peak = 0;
         for (let i = 0; i < left.length; i++) {
@@ -1877,7 +1974,7 @@ const PureMp3Encoder = (() => {
           }
         }
         if (peak > 1e-4) {
-          const targetPeak = 0.89125; // -1 dBFS
+          const targetPeak = 0.89125;
           const gain = targetPeak / peak;
           for (let i = 0; i < left.length; i++) left[i] *= gain;
           if (right) {
@@ -1886,7 +1983,6 @@ const PureMp3Encoder = (() => {
         }
       }
 
-      // 3. Fade In y Fade Out suave
       if (fadeSec > 0) {
         const fadeSamples = Math.min(Math.floor(fadeSec * sr), Math.floor(left.length / 2));
         for (let i = 0; i < fadeSamples; i++) {
@@ -2006,7 +2102,9 @@ const state = {
   sourceNode: null,
   audioCtx: null,
   animFrameId: null,
-  deferredInstallPrompt: null
+  deferredInstallPrompt: null,
+  isExportingZip: false,
+  zipCancelRequested: false
 };
 
 const CLIP_COLORS = [
@@ -2015,6 +2113,7 @@ const CLIP_COLORS = [
 ];
 
 const dom = {
+  brandHelpTrigger: document.getElementById("brandHelpTrigger"),
   netStatusBadge: document.getElementById("netStatusBadge"),
   btnMainMenu: document.getElementById("btnMainMenu"),
   mainDropdown: document.getElementById("mainDropdown"),
@@ -2068,6 +2167,8 @@ const dom = {
   detectorBody: document.getElementById("detectorBody"),
   detectionMode: document.getElementById("detectionMode"),
   trackPrefixInput: document.getElementById("trackPrefixInput"),
+  thresholdDetectorGrid: document.getElementById("thresholdDetectorGrid"),
+  intervalDetectorGrid: document.getElementById("intervalDetectorGrid"),
   fieldMinSilence: document.getElementById("fieldMinSilence"),
   lblThreshold: document.getElementById("lblThreshold"),
   lblMinTrack: document.getElementById("lblMinTrack"),
@@ -2079,6 +2180,10 @@ const dom = {
   valMinSilence: document.getElementById("valMinSilence"),
   valMinTrack: document.getElementById("valMinTrack"),
   valPadding: document.getElementById("valPadding"),
+  intervalDurationSec: document.getElementById("intervalDurationSec"),
+  intervalStartSec: document.getElementById("intervalStartSec"),
+  intervalOverlapSec: document.getElementById("intervalOverlapSec"),
+  intervalMaxClips: document.getElementById("intervalMaxClips"),
   btnDetectSilences: document.getElementById("btnDetectSilences"),
   btnClearClips: document.getElementById("btnClearClips"),
   clipsList: document.getElementById("clipsList"),
@@ -2089,6 +2194,10 @@ const dom = {
   mp3Bitrate: document.getElementById("mp3Bitrate"),
   optNormalize: document.getElementById("optNormalize"),
   optFadeSec: document.getElementById("optFadeSec"),
+  zipProgressBanner: document.getElementById("zipProgressBanner"),
+  zipProgressText: document.getElementById("zipProgressText"),
+  zipProgressBar: document.getElementById("zipProgressBar"),
+  btnCancelZip: document.getElementById("btnCancelZip"),
   setlistModal: document.getElementById("setlistModal"),
   btnCloseSetlistModal: document.getElementById("btnCloseSetlistModal"),
   btnCancelSetlist: document.getElementById("btnCancelSetlist"),
@@ -2295,11 +2404,18 @@ function applyUiScale(scale) {
 
 function updateDetectionModeUI() {
   const mode = dom.detectionMode.value;
-  if (mode === "sound") {
+  if (mode === "interval") {
+    dom.thresholdDetectorGrid.style.display = "none";
+    dom.intervalDetectorGrid.style.display = "grid";
+  } else if (mode === "sound") {
+    dom.thresholdDetectorGrid.style.display = "grid";
+    dom.intervalDetectorGrid.style.display = "none";
     dom.fieldMinSilence.style.display = "none";
     dom.lblThreshold.textContent = "Umbral sonido / silencio";
     dom.lblMinTrack.textContent = "Duración mínima sonido";
   } else {
+    dom.thresholdDetectorGrid.style.display = "grid";
+    dom.intervalDetectorGrid.style.display = "none";
     dom.fieldMinSilence.style.display = "flex";
     dom.lblThreshold.textContent = "Umbral silencio";
     dom.lblMinTrack.textContent = "Canción mínima";
@@ -2315,6 +2431,10 @@ function saveSettingsToLocalStorage() {
       minSilence: dom.minSilenceDuration.value,
       minTrack: dom.minTrackDuration.value,
       padding: dom.trackPadding.value,
+      intervalDuration: dom.intervalDurationSec.value,
+      intervalStart: dom.intervalStartSec.value,
+      intervalOverlap: dom.intervalOverlapSec.value,
+      intervalMaxClips: dom.intervalMaxClips.value,
       bitrate: dom.mp3Bitrate.value,
       normalize: dom.optNormalize.checked,
       fadeSec: dom.optFadeSec.value,
@@ -2352,6 +2472,10 @@ function loadSettingsFromLocalStorage() {
       dom.trackPadding.value = s.padding;
       dom.valPadding.textContent = `${s.padding} s`;
     }
+    if (s.intervalDuration) dom.intervalDurationSec.value = s.intervalDuration;
+    if (s.intervalStart !== undefined) dom.intervalStartSec.value = s.intervalStart;
+    if (s.intervalOverlap !== undefined) dom.intervalOverlapSec.value = s.intervalOverlap;
+    if (s.intervalMaxClips !== undefined) dom.intervalMaxClips.value = s.intervalMaxClips;
     if (s.bitrate) dom.mp3Bitrate.value = s.bitrate;
     if (typeof s.normalize === "boolean") dom.optNormalize.checked = s.normalize;
     if (s.fadeSec) dom.optFadeSec.value = s.fadeSec;
@@ -2495,115 +2619,143 @@ function computeWaveformPeaks(audioBuffer) {
 
 /**
  * ============================================================================
- * 6. DETECCIÓN AUTOMÁTICA DE CANCIONES (2 MODOS)
+ * 6. DETECCIÓN AUTOMÁTICA Y CORTE POR INTERVALOS DE TIEMPO
  * ============================================================================
  */
 function detectSongsAuto() {
   if (!state.audioBuffer) return;
 
   const mode = dom.detectionMode.value;
-  const thresholdDb = parseFloat(dom.silenceThreshold.value);
-  const minSilenceSec = parseFloat(dom.minSilenceDuration.value);
-  const minTrackSec = parseFloat(dom.minTrackDuration.value);
-  const paddingSec = parseFloat(dom.trackPadding.value);
-
-  const thresholdLinear = Math.pow(10, thresholdDb / 20);
-  const sr = state.audioBuffer.sampleRate;
-  const data = state.audioBuffer.getChannelData(0);
   const duration = state.audioBuffer.duration;
-
-  const winSec = 0.02;
-  const windowSize = Math.floor(sr * winSec);
-  const totalWindows = Math.floor(data.length / windowSize);
-  const isAboveThreshold = new Uint8Array(totalWindows);
-
-  for (let w = 0; w < totalWindows; w++) {
-    const offset = w * windowSize;
-    let sumSq = 0;
-    for (let i = 0; i < windowSize; i += 2) {
-      const s = data[offset + i];
-      sumSq += s * s;
-    }
-    const rms = Math.sqrt(sumSq / (windowSize / 2));
-    isAboveThreshold[w] = rms >= thresholdLinear ? 1 : 0;
-  }
-
   const detectedClips = [];
 
-  if (mode === "sound") {
-    let soundStart = null;
-    for (let w = 0; w <= totalWindows; w++) {
-      const active = w < totalWindows ? isAboveThreshold[w] === 1 : false;
-      if (active) {
-        if (soundStart === null) soundStart = w;
-      } else {
-        if (soundStart !== null) {
-          const startSec = soundStart * winSec;
-          const endSec = Math.min(duration, w * winSec);
-          if ((endSec - startSec) >= minTrackSec) {
-            const paddedStart = Math.max(0, startSec - paddingSec);
-            const paddedEnd = Math.min(duration, endSec + paddingSec);
-            const idx = detectedClips.length + 1;
-            detectedClips.push({
-              id: "clip_" + Date.now() + "_" + idx,
-              name: buildTrackName(idx),
-              start: Number(paddedStart.toFixed(2)),
-              end: Number(paddedEnd.toFixed(2)),
-              color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
-            });
-          }
-          soundStart = null;
-        }
-      }
-    }
-  } else {
-    const minSilentWindows = Math.ceil(minSilenceSec / winSec);
-    const silences = [];
-    let silentStart = null;
+  if (mode === "interval") {
+    const stepDur = Math.max(1, parseFloat(dom.intervalDurationSec.value) || 60);
+    const startOffset = Math.max(0, parseFloat(dom.intervalStartSec.value) || 0);
+    const overlap = Math.max(0, Math.min(stepDur - 0.5, parseFloat(dom.intervalOverlapSec.value) || 0));
+    const maxClips = Math.max(0, parseInt(dom.intervalMaxClips.value, 10) || 0);
 
-    for (let w = 0; w < totalWindows; w++) {
-      if (isAboveThreshold[w] === 0) {
-        if (silentStart === null) silentStart = w;
-      } else {
-        if (silentStart !== null) {
-          const len = w - silentStart;
-          if (len >= minSilentWindows) {
-            silences.push({ start: silentStart * winSec, end: w * winSec });
-          }
-          silentStart = null;
-        }
-      }
-    }
-    if (silentStart !== null && (totalWindows - silentStart) >= minSilentWindows) {
-      silences.push({ start: silentStart * winSec, end: duration });
-    }
+    const advance = Math.max(0.5, stepDur - overlap);
+    let cur = startOffset;
+    let idx = 1;
 
-    let cursor = 0;
-    for (let i = 0; i <= silences.length; i++) {
-      const segStart = cursor;
-      const segEnd = i < silences.length ? silences[i].start : duration;
-
-      if ((segEnd - segStart) >= minTrackSec) {
-        const paddedStart = Math.max(0, segStart - paddingSec);
-        const paddedEnd = Math.min(duration, segEnd + paddingSec);
-        const idx = detectedClips.length + 1;
+    while (cur < duration - 0.1) {
+      if (maxClips > 0 && detectedClips.length >= maxClips) break;
+      const end = Math.min(duration, cur + stepDur);
+      if ((end - cur) >= 0.5) {
         detectedClips.push({
           id: "clip_" + Date.now() + "_" + idx,
           name: buildTrackName(idx),
-          start: Number(paddedStart.toFixed(2)),
-          end: Number(paddedEnd.toFixed(2)),
+          start: Number(cur.toFixed(2)),
+          end: Number(end.toFixed(2)),
           color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
         });
+        idx++;
+      }
+      if (end >= duration) break;
+      cur += advance;
+    }
+  } else {
+    const thresholdDb = parseFloat(dom.silenceThreshold.value);
+    const minSilenceSec = parseFloat(dom.minSilenceDuration.value);
+    const minTrackSec = parseFloat(dom.minTrackDuration.value);
+    const paddingSec = parseFloat(dom.trackPadding.value);
+
+    const thresholdLinear = Math.pow(10, thresholdDb / 20);
+    const sr = state.audioBuffer.sampleRate;
+    const data = state.audioBuffer.getChannelData(0);
+
+    const winSec = 0.02;
+    const windowSize = Math.floor(sr * winSec);
+    const totalWindows = Math.floor(data.length / windowSize);
+    const isAboveThreshold = new Uint8Array(totalWindows);
+
+    for (let w = 0; w < totalWindows; w++) {
+      const offset = w * windowSize;
+      let sumSq = 0;
+      for (let i = 0; i < windowSize; i += 2) {
+        const s = data[offset + i];
+        sumSq += s * s;
+      }
+      const rms = Math.sqrt(sumSq / (windowSize / 2));
+      isAboveThreshold[w] = rms >= thresholdLinear ? 1 : 0;
+    }
+
+    if (mode === "sound") {
+      let soundStart = null;
+      for (let w = 0; w <= totalWindows; w++) {
+        const active = w < totalWindows ? isAboveThreshold[w] === 1 : false;
+        if (active) {
+          if (soundStart === null) soundStart = w;
+        } else {
+          if (soundStart !== null) {
+            const startSec = soundStart * winSec;
+            const endSec = Math.min(duration, w * winSec);
+            if ((endSec - startSec) >= minTrackSec) {
+              const paddedStart = Math.max(0, startSec - paddingSec);
+              const paddedEnd = Math.min(duration, endSec + paddingSec);
+              const idx = detectedClips.length + 1;
+              detectedClips.push({
+                id: "clip_" + Date.now() + "_" + idx,
+                name: buildTrackName(idx),
+                start: Number(paddedStart.toFixed(2)),
+                end: Number(paddedEnd.toFixed(2)),
+                color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+              });
+            }
+            soundStart = null;
+          }
+        }
+      }
+    } else {
+      const minSilentWindows = Math.ceil(minSilenceSec / winSec);
+      const silences = [];
+      let silentStart = null;
+
+      for (let w = 0; w < totalWindows; w++) {
+        if (isAboveThreshold[w] === 0) {
+          if (silentStart === null) silentStart = w;
+        } else {
+          if (silentStart !== null) {
+            const len = w - silentStart;
+            if (len >= minSilentWindows) {
+              silences.push({ start: silentStart * winSec, end: w * winSec });
+            }
+            silentStart = null;
+          }
+        }
+      }
+      if (silentStart !== null && (totalWindows - silentStart) >= minSilentWindows) {
+        silences.push({ start: silentStart * winSec, end: duration });
       }
 
-      if (i < silences.length) {
-        cursor = silences[i].end;
+      let cursor = 0;
+      for (let i = 0; i <= silences.length; i++) {
+        const segStart = cursor;
+        const segEnd = i < silences.length ? silences[i].start : duration;
+
+        if ((segEnd - segStart) >= minTrackSec) {
+          const paddedStart = Math.max(0, segStart - paddingSec);
+          const paddedEnd = Math.min(duration, segEnd + paddingSec);
+          const idx = detectedClips.length + 1;
+          detectedClips.push({
+            id: "clip_" + Date.now() + "_" + idx,
+            name: buildTrackName(idx),
+            start: Number(paddedStart.toFixed(2)),
+            end: Number(paddedEnd.toFixed(2)),
+            color: CLIP_COLORS[(idx - 1) % CLIP_COLORS.length]
+          });
+        }
+
+        if (i < silences.length) {
+          cursor = silences[i].end;
+        }
       }
     }
   }
 
   if (detectedClips.length === 0) {
-    showToast("⚠️ No se detectaron canciones con esos parámetros.");
+    showToast("⚠️ No se generaron cortes con esos parámetros.");
     return;
   }
 
@@ -2613,7 +2765,7 @@ function detectSongsAuto() {
   state.focusedClipId = null;
   renderClipsList();
   drawWaveform();
-  showToast(`✨ ${detectedClips.length} canciones detectadas`);
+  showToast(`✨ ${detectedClips.length} cortes generados`);
 }
 
 /**
@@ -3060,7 +3212,6 @@ function playRange(startSec, endSec = null) {
 
   source.onended = () => {
     if (state.isPlaying) {
-      // Si el modo bucle está activo sobre un corte, volver a reproducirlo
       if (state.loopEnabled && endSec !== null) {
         playRange(startSec, endSec);
         return;
@@ -3136,12 +3287,12 @@ function updateTimeDisplay() {
 
 /**
  * ============================================================================
- * 10. LISTA COMPACTA DE CANCIONES, UNIÓN, AJUSTE FINO Y EXPORTACIÓN ZIP/MP3
+ * 10. LISTA COMPACTA DE CANCIONES Y EXPORTACIÓN ZIP CANCELABLE
  * ============================================================================
  */
 function renderClipsList() {
   dom.clipCount.textContent = state.clips.length;
-  dom.btnExportAllZip.disabled = state.clips.length === 0;
+  dom.btnExportAllZip.disabled = state.clips.length === 0 || state.isExportingZip;
   dom.btnPlaySelected.disabled = !state.selectedClipId;
 
   if (state.clips.length === 0) {
@@ -3156,7 +3307,7 @@ function renderClipsList() {
     const row = document.createElement("div");
     row.className = "clip-item" + (clip.id === state.selectedClipId ? " selected" : "");
     row.onclick = (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON" || e.target.closest(".clip-num")) return;
       state.selectedClipId = clip.id;
       renderClipsList();
       drawWaveform();
@@ -3167,7 +3318,7 @@ function renderClipsList() {
     const hasNext = idx < state.clips.length - 1;
 
     row.innerHTML = `
-      <div class="clip-num" style="background: ${clip.color}">${idx + 1}</div>
+      <div class="clip-num ${isFocused ? "active-focus" : ""}" style="background: ${clip.color}" title="Pulsa el número para centrar y hacer zoom en esta canción">${idx + 1}</div>
       <input type="text" class="clip-name-input" value="${clip.name.replace(/"/g, "&quot;")}" aria-label="Nombre de canción" />
       <div class="clip-times">
         <button type="button" class="nudge-btn btn-start-minus" title="Inicio -0.1s">-</button>
@@ -3180,13 +3331,36 @@ function renderClipsList() {
       </div>
       <div class="clip-duration">${formatTime(dur)}</div>
       <div class="clip-actions">
-        <button type="button" class="btn-focus-wave ${isFocused ? "active-focus" : ""}" title="Hacer zoom en esta canción y centrar waveform">🎯</button>
-        <button type="button" class="btn-play" title="Escuchar canción">▶️</button>
-        ${hasNext ? `<button type="button" class="btn-merge" title="Unir esta canción con la siguiente (#${idx + 2})">🔗</button>` : ""}
+        <button type="button" class="btn-play" title="Escuchar canción" aria-label="Escuchar">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        ${hasNext ? `<button type="button" class="btn-merge" title="Unir con la canción #${idx + 2}" aria-label="Unir">
+          <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+        </button>` : ""}
         <button type="button" class="btn-mp3 success" title="Descargar MP3 individual">MP3</button>
-        <button type="button" class="btn-del danger" title="Eliminar">🗑️</button>
+        <button type="button" class="btn-del danger" title="Eliminar canción" aria-label="Eliminar">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </button>
       </div>
     `;
+
+    // Pulsar el cuadro del número centra y hace zoom sobre esa canción en el waveform
+    row.querySelector(".clip-num").onclick = (e) => {
+      e.stopPropagation();
+      state.selectedClipId = clip.id;
+      if (state.focusedClipId === clip.id) {
+        state.focusedClipId = null;
+        state.zoom = 1;
+        state.viewStart = 0;
+        dom.waveZoomBadge.textContent = "1.0x";
+        renderClipsList();
+        drawWaveform();
+      } else {
+        state.focusedClipId = clip.id;
+        renderClipsList();
+        focusWaveOnClip(clip);
+      }
+    };
 
     const inputName = row.querySelector(".clip-name-input");
     const [inputStart, inputEnd] = row.querySelectorAll(".clip-time-input");
@@ -3210,7 +3384,6 @@ function renderClipsList() {
       drawWaveform();
     });
 
-    // Ajuste fino -0.1s / +0.1s
     row.querySelector(".btn-start-minus").onclick = () => {
       pushUndoSnapshot();
       clip.start = Number(Math.max(0, clip.start - 0.1).toFixed(2));
@@ -3238,22 +3411,6 @@ function renderClipsList() {
       sortClipsChronologically();
       renderClipsList();
       drawWaveform();
-    };
-
-    row.querySelector(".btn-focus-wave").onclick = () => {
-      state.selectedClipId = clip.id;
-      if (state.focusedClipId === clip.id) {
-        state.focusedClipId = null;
-        state.zoom = 1;
-        state.viewStart = 0;
-        dom.waveZoomBadge.textContent = "1.0x";
-        renderClipsList();
-        drawWaveform();
-      } else {
-        state.focusedClipId = clip.id;
-        renderClipsList();
-        focusWaveOnClip(clip);
-      }
     };
 
     row.querySelector(".btn-play").onclick = () => {
@@ -3333,43 +3490,90 @@ async function exportSingleClipMp3(clip, trackNumber) {
 }
 
 async function exportAllClipsAsZip() {
-  if (!state.audioBuffer || state.clips.length === 0) return;
-  const zipEntries = [];
-  const tracklistLines = [
-    `PROYECTO: ${dom.projectName.value.trim() || state.projectName}`,
-    dom.metaArtist.value.trim() ? `ARTISTA: ${dom.metaArtist.value.trim()}` : null,
-    dom.metaYear.value.trim() ? `AÑO: ${dom.metaYear.value.trim()}` : null,
-    `FECHA EXPORTACIÓN: ${new Date().toLocaleString()}`,
-    `--------------------------------------------------`
-  ].filter(Boolean);
+  if (!state.audioBuffer || state.clips.length === 0 || state.isExportingZip) return;
 
-  for (let i = 0; i < state.clips.length; i++) {
-    const clip = state.clips[i];
-    const num = i + 1;
-    showToast(`⏳ Codificando pista ${num}/${state.clips.length}: ${clip.name}...`, 15000);
-    await new Promise(r => setTimeout(r, 25));
+  state.isExportingZip = true;
+  state.zipCancelRequested = false;
+  dom.btnExportAllZip.disabled = true;
+  dom.zipProgressBar.style.width = "0%";
+  dom.zipProgressText.textContent = "Iniciando codificación ZIP...";
+  dom.zipProgressBanner.classList.add("show");
 
-    const opts = getExportOptionsForClip(clip, num);
-    const mp3Uint8 = await PureMp3Encoder.renderAndEncodeUint8(state.audioBuffer, clip.start, clip.end, opts);
-    const prefix = String(num).padStart(2, "0");
-    const mp3Name = `${prefix} - ${sanitizeFilename(clip.name)}.mp3`;
+  try {
+    const zipEntries = [];
+    const tracklistLines = [
+      `PROYECTO: ${dom.projectName.value.trim() || state.projectName}`,
+      dom.metaArtist.value.trim() ? `ARTISTA: ${dom.metaArtist.value.trim()}` : null,
+      dom.metaYear.value.trim() ? `AÑO: ${dom.metaYear.value.trim()}` : null,
+      `FECHA EXPORTACIÓN: ${new Date().toLocaleString()}`,
+      `--------------------------------------------------`
+    ].filter(Boolean);
 
-    zipEntries.push({ name: mp3Name, data: mp3Uint8 });
-    tracklistLines.push(`${prefix}. ${clip.name}  [${formatTime(clip.start)} - ${formatTime(clip.end)}] (${formatTime(clip.end - clip.start)})`);
+    const total = state.clips.length;
+
+    for (let i = 0; i < total; i++) {
+      if (state.zipCancelRequested) {
+        showToast("🛑 Generación de ZIP cancelada");
+        return;
+      }
+
+      const clip = state.clips[i];
+      const num = i + 1;
+      const pct = Math.round((i / total) * 100);
+      dom.zipProgressText.textContent = `Codificando ${num}/${total}: ${clip.name}`;
+      dom.zipProgressBar.style.width = `${pct}%`;
+
+      // Ceder control al hilo principal para que el botón Cancelar responda al instante
+      await new Promise(r => setTimeout(r, 35));
+      if (state.zipCancelRequested) {
+        showToast("🛑 Generación de ZIP cancelada");
+        return;
+      }
+
+      const opts = getExportOptionsForClip(clip, num);
+      const mp3Uint8 = await PureMp3Encoder.renderAndEncodeUint8(state.audioBuffer, clip.start, clip.end, opts);
+
+      if (state.zipCancelRequested) {
+        showToast("🛑 Generación de ZIP cancelada");
+        return;
+      }
+
+      const prefix = String(num).padStart(2, "0");
+      const mp3Name = `${prefix} - ${sanitizeFilename(clip.name)}.mp3`;
+
+      zipEntries.push({ name: mp3Name, data: mp3Uint8 });
+      tracklistLines.push(`${prefix}. ${clip.name}  [${formatTime(clip.start)} - ${formatTime(clip.end)}] (${formatTime(clip.end - clip.start)})`);
+    }
+
+    if (state.zipCancelRequested) {
+      showToast("🛑 Generación de ZIP cancelada");
+      return;
+    }
+
+    dom.zipProgressText.textContent = "Empaquetando archivo .zip...";
+    dom.zipProgressBar.style.width = "100%";
+    await new Promise(r => setTimeout(r, 30));
+
+    if (state.zipCancelRequested) {
+      showToast("🛑 Generación de ZIP cancelada");
+      return;
+    }
+
+    zipEntries.push({
+      name: "tracklist.txt",
+      data: new TextEncoder().encode(tracklistLines.join("\r\n"))
+    });
+
+    const zipBlob = PureZipBuilder.createZipBlob(zipEntries);
+    const zipName = `${sanitizeFilename(dom.projectName.value.trim() || state.projectName)}.zip`;
+    triggerDownload(zipBlob, zipName);
+    showToast(`🎉 ZIP descargado: ${zipName}`);
+  } finally {
+    state.isExportingZip = false;
+    state.zipCancelRequested = false;
+    dom.zipProgressBanner.classList.remove("show");
+    dom.btnExportAllZip.disabled = state.clips.length === 0;
   }
-
-  zipEntries.push({
-    name: "tracklist.txt",
-    data: new TextEncoder().encode(tracklistLines.join("\r\n"))
-  });
-
-  showToast("🗜️ Empaquetando archivo .zip...", 5000);
-  await new Promise(r => setTimeout(r, 25));
-
-  const zipBlob = PureZipBuilder.createZipBlob(zipEntries);
-  const zipName = `${sanitizeFilename(dom.projectName.value.trim() || state.projectName)}.zip`;
-  triggerDownload(zipBlob, zipName);
-  showToast(`🎉 ZIP descargado: ${zipName}`);
 }
 
 /**
@@ -3406,7 +3610,6 @@ function applySetlistLines() {
   pushUndoSnapshot();
   const limit = Math.min(state.clips.length, lines.length);
   for (let i = 0; i < limit; i++) {
-    // Limpiar posible numeración inicial tipo "01 - " o "1. " si el usuario la pegó
     const cleanTitle = lines[i].replace(/^\d+[\s.\-)]+/, "").trim() || lines[i];
     state.clips[i].name = buildTrackName(i + 1, cleanTitle);
   }
@@ -3615,6 +3818,9 @@ function closeDropdownMenu() {
 }
 
 function setupEventListeners() {
+  // Hacer clic en el título / cabecera abre la ayuda
+  dom.brandHelpTrigger.onclick = openHelpModal;
+
   dom.menuOpenHelp.onclick = () => {
     closeDropdownMenu();
     openHelpModal();
@@ -3783,7 +3989,6 @@ function setupEventListeners() {
     drawWaveform();
   };
 
-  // Ecualizador de 6 bandas
   dom.btnToggleEq.onclick = () => {
     dom.eqDrawer.classList.toggle("open");
     updateEqButtonState();
@@ -3852,6 +4057,11 @@ function setupEventListeners() {
     dom.valPadding.textContent = `${e.target.value} s`;
     saveSettingsToLocalStorage();
   };
+  dom.intervalDurationSec.onchange = saveSettingsToLocalStorage;
+  dom.intervalStartSec.onchange = saveSettingsToLocalStorage;
+  dom.intervalOverlapSec.onchange = saveSettingsToLocalStorage;
+  dom.intervalMaxClips.onchange = saveSettingsToLocalStorage;
+
   dom.mp3Bitrate.onchange = saveSettingsToLocalStorage;
   dom.optNormalize.onchange = saveSettingsToLocalStorage;
   dom.optFadeSec.onchange = saveSettingsToLocalStorage;
@@ -3878,6 +4088,11 @@ function setupEventListeners() {
   };
 
   dom.btnExportAllZip.onclick = exportAllClipsAsZip;
+  dom.btnCancelZip.onclick = () => {
+    state.zipCancelRequested = true;
+    dom.zipProgressText.textContent = "Cancelando...";
+  };
+
   dom.btnSaveProject.onclick = () => {
     closeDropdownMenu();
     saveCurrentProject();
